@@ -5,12 +5,15 @@ import {
 import streamifier from "streamifier";
 import { AppError } from "../errors";
 import httpStatus from "http-status";
+import { getCurrentLocale, t } from "../locale";
 
 export const uploadBufferIntoCloudinary = (
    buffer: Buffer,
    folder: string,
    filename: string = "invoice",
 ): Promise<UploadApiResponse | undefined> => {
+   const locale = getCurrentLocale();
+
    return new Promise((resolve, reject) => {
       const steam = cloudinary.uploader.upload_stream(
          {
@@ -24,7 +27,11 @@ export const uploadBufferIntoCloudinary = (
                return reject(
                   new AppError(
                      httpStatus.BAD_REQUEST,
-                     `Failed to upload PDF to Cloudinary: ${err.message}`,
+                     t(
+                        "errors.upload.cloudinaryPdfFailed",
+                        { reason: err.message },
+                        locale,
+                     ),
                   ),
                );
             }

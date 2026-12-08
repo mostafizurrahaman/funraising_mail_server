@@ -21,6 +21,9 @@ import {
    BookingStatusValues,
    BookingType,
    PaymentMethod,
+   type TBookingPaymentStatusType,
+   type TBookingStatusType,
+   type TPaymentMethodType,
 } from "./booking.constant";
 import { Pricing } from "../Pricing";
 import { Surcharge, type ISurcharge, type ISurchargeDoc } from "../Surcharge";
@@ -29,6 +32,55 @@ import type { IAuthDoc } from "../Auth/auth.interface";
 import { Transaction, TransactionStatus } from "../Transaction";
 import { TrackingState } from "../TrackingState";
 import { getIO } from "../../configs/socket";
+import { t, type TranslationKey } from "../../locale";
+
+const BOOKING_STATUS_KEYS: Record<TBookingStatusType, TranslationKey> = {
+   [BookingStatus.NEW]: "booking.status.new",
+   [BookingStatus.ASSIGNED]: "booking.status.assigned",
+   [BookingStatus.ACCEPTED]: "booking.status.accepted",
+   [BookingStatus.APPROACHING_PICKUP]: "booking.status.approachingPickup",
+   [BookingStatus.AT_PICKUP]: "booking.status.atPickup",
+   [BookingStatus.IN_TRANSIT]: "booking.status.inTransit",
+   [BookingStatus.AT_DESTINATION]: "booking.status.atDestination",
+   [BookingStatus.WAITING]: "booking.status.waiting",
+   [BookingStatus.RETURN_TRIP]: "booking.status.returnTrip",
+   [BookingStatus.COMPLETED]: "booking.status.completed",
+   [BookingStatus.CANCELLED]: "booking.status.cancelled",
+};
+
+const PAYMENT_STATUS_KEYS: Record<TBookingPaymentStatusType, TranslationKey> = {
+   [BookingPaymentStatus.PENDING]: "booking.paymentStatus.pending",
+   [BookingPaymentStatus.PAYMENT_SUBMITTED]:
+      "booking.paymentStatus.paymentSubmitted",
+   [BookingPaymentStatus.PAID]: "booking.paymentStatus.paid",
+   [BookingPaymentStatus.FAILED]: "booking.paymentStatus.failed",
+   [BookingPaymentStatus.REFUNDED]: "booking.paymentStatus.refunded",
+};
+
+const PAYMENT_METHOD_KEYS: Record<TPaymentMethodType, TranslationKey> = {
+   [PaymentMethod.CASH]: "booking.paymentMethod.cash",
+   [PaymentMethod.CARD]: "booking.paymentMethod.card",
+   [PaymentMethod.BANK_TRANSFER]: "booking.paymentMethod.bankTransfer",
+   [PaymentMethod.ONLINE]: "booking.paymentMethod.online",
+};
+
+const translateBookingStatus = (status?: string): string => {
+   if (!status) return "";
+   const key = BOOKING_STATUS_KEYS[status as TBookingStatusType];
+   return key ? t(key) : status;
+};
+
+const translatePaymentStatus = (status?: string): string => {
+   if (!status) return "";
+   const key = PAYMENT_STATUS_KEYS[status as TBookingPaymentStatusType];
+   return key ? t(key) : status;
+};
+
+const translatePaymentMethod = (method?: string): string => {
+   if (!method) return "";
+   const key = PAYMENT_METHOD_KEYS[method as TPaymentMethodType];
+   return key ? t(key) : method;
+};
 
 const createGkbBooking = async (
    payload: TGkvBookingPayloadType,
@@ -61,11 +113,11 @@ const createGkbBooking = async (
    });
 
    if (!company) {
-      throw new AppError(httpStatus.NOT_FOUND, "Company  not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("booking.errors.companyNotFound"));
    }
 
    if (company.status !== AuthStatus.ACTIVE) {
-      throw new AppError(httpStatus.BAD_REQUEST, "This company is not active!");
+      throw new AppError(httpStatus.BAD_REQUEST, t("booking.errors.companyNotActive"));
    }
 
    // ?? Check  this company has any driver ?:
@@ -76,7 +128,7 @@ const createGkbBooking = async (
    if (drivers.length < 1) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Sorry. This company has no drivers.",
+         t("booking.errors.companyHasNoDrivers"),
       );
    }
    // ?? Ride Date and time
@@ -89,7 +141,7 @@ const createGkbBooking = async (
    if (rideAt.getTime() < new Date().getTime()) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Ride date should not be previous  date.",
+         t("booking.errors.rideDateInPast"),
       );
    }
 
@@ -104,7 +156,7 @@ const createGkbBooking = async (
    if (distance <= 0) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Distance should not be 0 Km.",
+         t("booking.errors.distanceMustBePositive"),
       );
    }
 
@@ -217,11 +269,11 @@ const createPrivateBooking = async (payload: TPrivateBookingPayloadType) => {
    });
 
    if (!company) {
-      throw new AppError(httpStatus.NOT_FOUND, "Company  not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("booking.errors.companyNotFound"));
    }
 
    if (company.status !== AuthStatus.ACTIVE) {
-      throw new AppError(httpStatus.BAD_REQUEST, "This company is not active!");
+      throw new AppError(httpStatus.BAD_REQUEST, t("booking.errors.companyNotActive"));
    }
 
    // ?? Check  this company has any driver ?:
@@ -232,7 +284,7 @@ const createPrivateBooking = async (payload: TPrivateBookingPayloadType) => {
    if (drivers.length < 1) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Sorry. This company has no drivers.",
+         t("booking.errors.companyHasNoDrivers"),
       );
    }
 
@@ -242,7 +294,7 @@ const createPrivateBooking = async (payload: TPrivateBookingPayloadType) => {
    if (!basePricing || !basePricing.baseFare || !basePricing.perKm) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         "Global pricing is not setup yet.",
+         t("booking.errors.globalPricingNotSetup"),
       );
    }
 
@@ -265,7 +317,7 @@ const createPrivateBooking = async (payload: TPrivateBookingPayloadType) => {
       if (companySurcharges?.length < uniqueBookingCharges.length) {
          throw new AppError(
             httpStatus.BAD_REQUEST,
-            "Invalid booking options selected.",
+            t("booking.errors.invalidBookingOptions"),
          );
       }
 
@@ -291,7 +343,7 @@ const createPrivateBooking = async (payload: TPrivateBookingPayloadType) => {
    if (rideAt.getTime() < new Date().getTime()) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Ride date should not be previous  date.",
+         t("booking.errors.rideDateInPast"),
       );
    }
 
@@ -306,7 +358,7 @@ const createPrivateBooking = async (payload: TPrivateBookingPayloadType) => {
    if (distance <= 0) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Distance should not be 0 Km.",
+         t("booking.errors.distanceMustBePositive"),
       );
    }
 
@@ -625,13 +677,13 @@ const validateBookingForAssignment = async (bookingId: string) => {
    const booking = await Booking.findById(bookingId);
 
    if (!booking) {
-      throw new AppError(httpStatus.NOT_FOUND, "Booking not found.");
+      throw new AppError(httpStatus.NOT_FOUND, t("booking.errors.notFound"));
    }
 
    if (booking.assignedDriver) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "A driver has already been assigned to this booking.",
+         t("booking.errors.driverAlreadyAssigned"),
       );
    }
 
@@ -641,14 +693,18 @@ const validateBookingForAssignment = async (bookingId: string) => {
    ) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         `You cannot assign a driver because the booking is already ${booking.bookingStatus.toLowerCase()}.`,
+         t("booking.errors.cannotAssignInStatus", {
+            status: translateBookingStatus(booking.bookingStatus),
+         }),
       );
    }
 
    if (booking.bookingStatus !== BookingStatus.NEW) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         `Only bookings with status "${BookingStatus.NEW}" can be assigned.`,
+         t("booking.errors.onlyNewCanBeAssigned", {
+            status: translateBookingStatus(BookingStatus.NEW),
+         }),
       );
    }
 
@@ -656,7 +712,10 @@ const validateBookingForAssignment = async (bookingId: string) => {
       const privateBooking = await PrivateBooking.findById(booking._id);
 
       if (!privateBooking) {
-         throw new AppError(httpStatus.NOT_FOUND, "Private booking not found.");
+         throw new AppError(
+            httpStatus.NOT_FOUND,
+            t("booking.errors.privateNotFound"),
+         );
       }
 
       if (
@@ -665,7 +724,7 @@ const validateBookingForAssignment = async (bookingId: string) => {
       ) {
          throw new AppError(
             httpStatus.BAD_REQUEST,
-            "Bank transfer bookings must be paid before assigning a driver.",
+            t("booking.errors.bankTransferMustBePaidBeforeAssign"),
          );
       }
    }
@@ -683,7 +742,7 @@ const assignDriverByCompany = async (
    if (booking.company.toString() !== companyUser._id.toString()) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "This booking does not belong to your company.",
+         t("booking.errors.notBelongsToCompany"),
       );
    }
 
@@ -695,7 +754,7 @@ const assignDriverByCompany = async (
    if (!driverProfile) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "The selected driver does not belong to your company.",
+         t("booking.errors.driverNotBelongsToCompany"),
       );
    }
 
@@ -706,7 +765,10 @@ const assignDriverByCompany = async (
    });
 
    if (!driverUser) {
-      throw new AppError(httpStatus.NOT_FOUND, "Driver not found or inactive.");
+      throw new AppError(
+         httpStatus.NOT_FOUND,
+         t("booking.errors.driverNotFoundOrInactive"),
+      );
    }
 
    const conflictExists = await Booking.exists({
@@ -719,7 +781,7 @@ const assignDriverByCompany = async (
    if (conflictExists) {
       throw new AppError(
          httpStatus.CONFLICT,
-         "This driver already has another booking at the same date and time.",
+         t("booking.errors.driverScheduleConflict"),
       );
    }
 
@@ -747,20 +809,20 @@ const unassignDriverByCompany = async (
    const booking = await Booking.findById(bookingId);
 
    if (!booking) {
-      throw new AppError(httpStatus.NOT_FOUND, "Booking not found.");
+      throw new AppError(httpStatus.NOT_FOUND, t("booking.errors.notFound"));
    }
 
    if (booking.company.toString() !== companyUser._id.toString()) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "This booking does not belong to your company.",
+         t("booking.errors.notBelongsToCompany"),
       );
    }
 
    if (!booking.assignedDriver) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "No driver is currently assigned to this booking.",
+         t("booking.errors.noDriverAssigned"),
       );
    }
 
@@ -775,7 +837,9 @@ const unassignDriverByCompany = async (
    ) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         `You cannot unassign a driver because the booking is already ${booking.bookingStatus.toLowerCase()}.`,
+         t("booking.errors.cannotUnassignInStatus", {
+            status: translateBookingStatus(booking.bookingStatus),
+         }),
       );
    }
 
@@ -805,13 +869,16 @@ const assignBookingToSelf = async (driverUser: IAuthDoc, bookingId: string) => {
    });
 
    if (!driverProfile) {
-      throw new AppError(httpStatus.NOT_FOUND, "Driver profile not found.");
+      throw new AppError(
+         httpStatus.NOT_FOUND,
+         t("booking.errors.driverProfileNotFound"),
+      );
    }
 
    if (driverProfile.company.toString() !== booking.company.toString()) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "This booking does not belong to your company.",
+         t("booking.errors.notBelongsToCompany"),
       );
    }
 
@@ -825,7 +892,7 @@ const assignBookingToSelf = async (driverUser: IAuthDoc, bookingId: string) => {
    if (conflictExists) {
       throw new AppError(
          httpStatus.CONFLICT,
-         "You already have another booking at the same date and time.",
+         t("booking.errors.selfScheduleConflict"),
       );
    }
 
@@ -850,13 +917,15 @@ const rejectAssignment = async (driverUser: IAuthDoc, bookingId: string) => {
    const booking = await Booking.findById(bookingId);
 
    if (!booking) {
-      throw new AppError(httpStatus.NOT_FOUND, "Booking not found.");
+      throw new AppError(httpStatus.NOT_FOUND, t("booking.errors.notFound"));
    }
 
    if (booking.bookingStatus !== BookingStatus.ASSIGNED) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         `You cannot reject a booking with status "${booking.bookingStatus}".`,
+         t("booking.errors.cannotRejectInStatus", {
+            status: translateBookingStatus(booking.bookingStatus),
+         }),
       );
    }
 
@@ -865,20 +934,23 @@ const rejectAssignment = async (driverUser: IAuthDoc, bookingId: string) => {
    });
 
    if (!driverProfile) {
-      throw new AppError(httpStatus.NOT_FOUND, "Driver profile not found.");
+      throw new AppError(
+         httpStatus.NOT_FOUND,
+         t("booking.errors.driverProfileNotFound"),
+      );
    }
 
    if (driverProfile.company.toString() !== booking.company.toString()) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "This booking does not belong to your company.",
+         t("booking.errors.notBelongsToCompany"),
       );
    }
 
    if (booking.assignedDriver?.toString() !== driverUser._id.toString()) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "This booking is not assigned to you.",
+         t("booking.errors.notAssignedToYou"),
       );
    }
 
@@ -904,13 +976,15 @@ const acceptAssignment = async (driverUser: IAuthDoc, bookingId: string) => {
    const booking = await Booking.findById(bookingId);
 
    if (!booking) {
-      throw new AppError(httpStatus.NOT_FOUND, "Booking not found.");
+      throw new AppError(httpStatus.NOT_FOUND, t("booking.errors.notFound"));
    }
 
    if (booking.bookingStatus !== BookingStatus.ASSIGNED) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         `You cannot accept a booking with status "${booking.bookingStatus}".`,
+         t("booking.errors.cannotAcceptInStatus", {
+            status: translateBookingStatus(booking.bookingStatus),
+         }),
       );
    }
 
@@ -919,20 +993,23 @@ const acceptAssignment = async (driverUser: IAuthDoc, bookingId: string) => {
    });
 
    if (!driverProfile) {
-      throw new AppError(httpStatus.NOT_FOUND, "Driver profile not found.");
+      throw new AppError(
+         httpStatus.NOT_FOUND,
+         t("booking.errors.driverProfileNotFound"),
+      );
    }
 
    if (driverProfile.company.toString() !== booking.company.toString()) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "This booking does not belong to your company.",
+         t("booking.errors.notBelongsToCompany"),
       );
    }
 
    if (booking.assignedDriver?.toString() !== driverUser._id.toString()) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "This booking is not assigned to you.",
+         t("booking.errors.notAssignedToYou"),
       );
    }
 
@@ -957,7 +1034,7 @@ const cancelRideByDriver = async (driverUser: IAuthDoc, bookingId: string, cance
    const booking = await Booking.findById(bookingId);
 
    if (!booking) {
-      throw new AppError(httpStatus.NOT_FOUND, "Booking not found.");
+      throw new AppError(httpStatus.NOT_FOUND, t("booking.errors.notFound"));
    }
 
    const cancellableStatuses = [
@@ -972,7 +1049,9 @@ const cancelRideByDriver = async (driverUser: IAuthDoc, bookingId: string, cance
    if (!cancellableStatuses.includes(booking.bookingStatus as any)) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         `You cannot cancel a booking with status "${booking.bookingStatus}".`,
+         t("booking.errors.cannotCancelInStatus", {
+            status: translateBookingStatus(booking.bookingStatus),
+         }),
       );
    }
 
@@ -981,20 +1060,23 @@ const cancelRideByDriver = async (driverUser: IAuthDoc, bookingId: string, cance
    });
 
    if (!driverProfile) {
-      throw new AppError(httpStatus.NOT_FOUND, "Driver profile not found.");
+      throw new AppError(
+         httpStatus.NOT_FOUND,
+         t("booking.errors.driverProfileNotFound"),
+      );
    }
 
    if (booking.assignedDriver?.toString() !== driverUser._id.toString()) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "This booking is not assigned to you.",
+         t("booking.errors.notAssignedToYou"),
       );
    }
 
    if (!cancelReason) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "A reason must be provided to cancel the ride.",
+         t("booking.errors.cancelReasonRequired"),
       );
    }
 
@@ -1052,7 +1134,7 @@ const updateBookingStatus = async (
    if (!booking)
       throw new AppError(
          httpStatus.NOT_FOUND,
-         "Booking details not found or unauthorized access.",
+         t("booking.errors.notFoundOrUnauthorized"),
       );
 
    const current = booking.bookingStatus;
@@ -1062,13 +1144,13 @@ const updateBookingStatus = async (
    if (current === BookingStatus.COMPLETED) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Completed bookings cannot be updated further.",
+         t("booking.errors.completedCannotUpdate"),
       );
    }
    if (current === BookingStatus.CANCELLED) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Cancelled bookings cannot be reactivated.",
+         t("booking.errors.cancelledCannotReactivate"),
       );
    }
 
@@ -1076,7 +1158,7 @@ const updateBookingStatus = async (
    if (next === BookingStatus.COMPLETED && current === BookingStatus.NEW) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "A ride must be assigned to a driver before it can be marked completed.",
+         t("booking.errors.mustBeAssignedBeforeCompleted"),
       );
    }
 
@@ -1101,7 +1183,7 @@ const payForBookingByID = async (
    if (!existingBooking) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         "Booking not found with this id.",
+         t("booking.errors.notFoundById"),
       );
    }
 
@@ -1109,7 +1191,9 @@ const payForBookingByID = async (
    if (existingBooking.bookingStatus !== BookingStatus.NEW) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         `You can submit payment info  for new booking only. Current Status "${existingBooking.bookingStatus}"`,
+         t("booking.errors.paymentOnlyForNewBooking", {
+            status: translateBookingStatus(existingBooking.bookingStatus),
+         }),
       );
    }
 
@@ -1117,7 +1201,7 @@ const payForBookingByID = async (
    if (existingBooking.paymentStatus === BookingPaymentStatus.PAID) {
       throw new AppError(
          httpStatus.CONFLICT,
-         "This booking has already been fully paid.",
+         t("booking.errors.alreadyPaid"),
       );
    }
 
@@ -1126,16 +1210,19 @@ const payForBookingByID = async (
    ) {
       const message =
          existingBooking.paymentMethod === PaymentMethod.BANK_TRANSFER
-            ? "A payment reference has already been submitted and is awaiting verification."
+            ? t("booking.errors.paymentReferenceAlreadySubmitted")
             : existingBooking.paymentMethod === PaymentMethod.CASH
-              ? "Cash payment has already been marked as submitted and is awaiting verification."
-              : "Payment has already been submitted and is awaiting verification.";
+              ? t("booking.errors.cashPaymentAlreadySubmitted")
+              : t("booking.errors.paymentAlreadySubmitted");
 
       throw new AppError(httpStatus.CONFLICT, message);
    }
 
    if (paymentMethodFromUser === "BANK_TRANSFER" && !referenceNumber) {
-      throw new AppError(httpStatus.NOT_FOUND, `Reference number is required`);
+      throw new AppError(
+         httpStatus.NOT_FOUND,
+         t("booking.errors.referenceNumberRequired"),
+      );
    }
 
    const session = await mongoose.startSession();
@@ -1166,7 +1253,7 @@ const payForBookingByID = async (
       if (!updatedBooking) {
          throw new AppError(
             httpStatus.BAD_REQUEST,
-            "Failed to updated the booking.",
+            t("booking.errors.updateBookingFailed"),
          );
       }
 
@@ -1186,7 +1273,7 @@ const payForBookingByID = async (
       if (!transaction) {
          throw new AppError(
             httpStatus.BAD_REQUEST,
-            "Failed to updated the transaction.",
+            t("booking.errors.updateTransactionFailed"),
          );
       }
 
@@ -1212,13 +1299,13 @@ const verifyPayment = async (
    });
 
    if (!privateBooking) {
-      throw new AppError(httpStatus.NOT_FOUND, "Booking not found.");
+      throw new AppError(httpStatus.NOT_FOUND, t("booking.errors.notFound"));
    }
 
    if (privateBooking.company?.toString() !== user?._id?.toString()) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "This booking is not belongs to your company.",
+         t("booking.errors.notBelongsToCompany"),
       );
    }
 
@@ -1226,7 +1313,9 @@ const verifyPayment = async (
    if (privateBooking.bookingStatus !== BookingStatus.NEW) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         `You can submit payment info  for new booking only. Current Status "${privateBooking.bookingStatus}"`,
+         t("booking.errors.verifyPaymentOnlyNewBooking", {
+            status: translateBookingStatus(privateBooking.bookingStatus),
+         }),
       );
    }
 
@@ -1234,7 +1323,7 @@ const verifyPayment = async (
    if (privateBooking.paymentMethod === PaymentMethod.CASH) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Cash payment will be verified by driver.",
+         t("booking.errors.cashVerifiedByDriver"),
       );
    }
 
@@ -1244,7 +1333,9 @@ const verifyPayment = async (
    ) {
       throw new AppError(
          httpStatus.CONFLICT,
-         `Only bookings with a submitted payment can be verified. Current payment status: "${privateBooking.paymentStatus}"`,
+         t("booking.errors.onlySubmittedPaymentCanBeVerified", {
+            status: translatePaymentStatus(privateBooking.paymentStatus),
+         }),
       );
    }
    const isMatched =
@@ -1280,7 +1371,7 @@ const verifyPayment = async (
       if (!updatedBooking) {
          throw new AppError(
             httpStatus.BAD_REQUEST,
-            "Failed to updated the booking.",
+            t("booking.errors.updateBookingFailed"),
          );
       }
 
@@ -1303,7 +1394,7 @@ const verifyPayment = async (
       if (!transaction) {
          throw new AppError(
             httpStatus.BAD_REQUEST,
-            "Failed to updated the transaction.",
+            t("booking.errors.updateTransactionFailed"),
          );
       }
 
@@ -1326,19 +1417,22 @@ const cashReceiveForBookingByID = async (
    // ?? Check
    const booking = await PrivateBooking.findById(bookingId);
    if (!booking) {
-      throw new AppError(httpStatus.NOT_FOUND, "Booking not found.");
+      throw new AppError(httpStatus.NOT_FOUND, t("booking.errors.notFound"));
    }
 
    // 1. Is driver assigned ?:
    const driverProfile = await Driver.findOne({ user: driverUser._id });
    if (!driverProfile) {
-      throw new AppError(httpStatus.NOT_FOUND, "Driver profile not found.");
+      throw new AppError(
+         httpStatus.NOT_FOUND,
+         t("booking.errors.driverProfileNotFound"),
+      );
    }
 
    if (booking.assignedDriver?.toString() !== driverUser._id.toString()) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "Access denied. This booking is not assigned to you.",
+         t("booking.errors.accessDeniedNotAssignedToYou"),
       );
    }
 
@@ -1346,14 +1440,18 @@ const cashReceiveForBookingByID = async (
    if (booking.bookingStatus !== BookingStatus.ASSIGNED) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "You can receive cash while the booking status is assigned.",
+         t("booking.errors.cashReceiveOnlyWhenAssigned", {
+            status: translateBookingStatus(BookingStatus.ASSIGNED),
+         }),
       );
    }
 
    if (booking.paymentMethod !== PaymentMethod.CASH) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         `Only driver can receive cash payment. Payment method is  "${booking.paymentMethod}"`,
+         t("booking.errors.cashReceiveWrongMethod", {
+            method: translatePaymentMethod(booking.paymentMethod),
+         }),
       );
    }
 
@@ -1372,7 +1470,7 @@ const cashReceiveForBookingByID = async (
       if (!updatedBooking) {
          throw new AppError(
             httpStatus.BAD_REQUEST,
-            "Failed to update booking payment status.",
+            t("booking.errors.updatePaymentStatusFailed"),
          );
       }
 
@@ -1396,7 +1494,7 @@ const cashReceiveForBookingByID = async (
       if (!updatedBooking) {
          throw new AppError(
             httpStatus.BAD_REQUEST,
-            "Failed to update transaction info.",
+            t("booking.errors.updateTransactionInfoFailed"),
          );
       }
 
@@ -1419,28 +1517,37 @@ const updateBookingStatusByDriver = async (
    const { longitude: driverLng, latitude: driverLat } = driverCoords;
 
    if (driverLat < -90 || driverLat > 90 || driverLng < -180 || driverLng > 180) {
-      throw new AppError(httpStatus.BAD_REQUEST, "Invalid coordinates provided.");
+      throw new AppError(
+         httpStatus.BAD_REQUEST,
+         t("booking.errors.invalidCoordinates"),
+      );
    }
 
    if (!BookingStatusValues.includes(status as any)) {
-      throw new AppError(httpStatus.BAD_REQUEST, "Invalid status provided.");
+      throw new AppError(
+         httpStatus.BAD_REQUEST,
+         t("booking.errors.invalidStatus"),
+      );
    }
 
    const booking = await Booking.findById(bookingId);
    if (!booking) {
-      throw new AppError(httpStatus.NOT_FOUND, "Booking not found.");
+      throw new AppError(httpStatus.NOT_FOUND, t("booking.errors.notFound"));
    }
 
    // 1. Is driver assigned ?:
    const driverProfile = await Driver.findOne({ user: driverUser._id });
    if (!driverProfile) {
-      throw new AppError(httpStatus.NOT_FOUND, "Driver profile not found.");
+      throw new AppError(
+         httpStatus.NOT_FOUND,
+         t("booking.errors.driverProfileNotFound"),
+      );
    }
 
    if (booking.assignedDriver?.toString() !== driverUser._id.toString()) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "Access denied. This booking is not assigned to you.",
+         t("booking.errors.accessDeniedNotAssignedToYou"),
       );
    }
 
@@ -1460,7 +1567,10 @@ const updateBookingStatusByDriver = async (
    if (!allowedTransitions.includes(status)) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         `Invalid status transition from ${booking.bookingStatus} to ${status}.`,
+         t("booking.errors.invalidStatusTransition", {
+            from: translateBookingStatus(booking.bookingStatus),
+            to: translateBookingStatus(status),
+         }),
       );
    }
 
@@ -1477,7 +1587,7 @@ const updateBookingStatusByDriver = async (
       ) {
          throw new AppError(
             httpStatus.BAD_REQUEST,
-            "Booking payment is pending. Please receive the cash before completing the ride.",
+            t("booking.errors.cashPendingBeforeComplete"),
          );
       }
    }
@@ -1509,7 +1619,9 @@ const updateBookingStatusByDriver = async (
    if ((status === BookingStatus.AT_PICKUP || status === BookingStatus.AT_DESTINATION || status === BookingStatus.COMPLETED) && distanceInMeters > 100) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         `Sie müssen sich am Zielort befinden, um diesen Status zu setzen. Sie sind aktuell ca. ${Math.round(distanceInMeters)} Meter entfernt (maximal zulässiger Abstand: 100 Meter).`,
+         t("booking.errors.mustBeNearTargetToSetStatus", {
+            distance: Math.round(distanceInMeters),
+         }),
       );
    }
 
@@ -1568,7 +1680,7 @@ const updateBookingStatusByDriver = async (
 const getBookingByIdPublic = async (bookingId: string) => {
    const booking = await Booking.findById(bookingId).lean();
    if (!booking) {
-      throw new AppError(httpStatus.NOT_FOUND, "Booking not found");
+      throw new AppError(httpStatus.NOT_FOUND, t("booking.errors.notFound"));
    }
    return booking;
 };

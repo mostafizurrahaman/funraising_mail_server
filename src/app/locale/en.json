@@ -1,0 +1,573 @@
+{
+   "common": {
+      "serverRunning": "Server is running on port {{port}}",
+      "healthCheckOk": "Your server health is okay!",
+      "routeNotFound": "API route not found!"
+   },
+   "errors": {
+      "common": {
+         "somethingWentWrong": "Something went wrong!",
+         "invalidJson": "Invalid JSON payload in request body."
+      },
+      "validation": {
+         "failed": "Validation failed",
+         "required": "Field '{{path}}' is required.",
+         "enum": "Invalid value '{{value}}' for field '{{path}}'.",
+         "min": "Value for '{{path}}' is too small.",
+         "max": "Value for '{{path}}' is too large.",
+         "minlength": "Value for '{{path}}' is too short.",
+         "maxlength": "Value for '{{path}}' is too long.",
+         "invalidField": "Invalid value for field '{{path}}'."
+      },
+      "cast": {
+         "invalidId": "Invalid ID",
+         "invalidValue": "Invalid value '{{value}}' for field '{{path}}'."
+      },
+      "duplicate": {
+         "surchargeAlreadyAdded": "This surcharge is already added to your company.",
+         "andConnector": " and ",
+         "combinationExists": "This combination of {{fields}} already exists.",
+         "fieldExists": "The {{field}} '{{value}}' already exists.",
+         "generic": "Duplicate entry already exists."
+      },
+      "upload": {
+         "fileTypeNotAllowed": "File type not allowed: {{filename}}",
+         "invalidFilterConfig": "File filter config is invalid: no extensions defined.",
+         "cloudinaryPdfFailed": "Failed to upload PDF to Cloudinary: {{reason}}",
+         "cloudinaryFileFailed": "Failed to upload {{mimetype}}"
+      },
+      "multer": {
+         "LIMIT_PART_COUNT": "Too many parts.",
+         "LIMIT_FILE_SIZE": "File too large.",
+         "LIMIT_FILE_COUNT": "Too many files.",
+         "LIMIT_FIELD_KEY": "Field name too long.",
+         "LIMIT_FIELD_VALUE": "Field value too long.",
+         "LIMIT_FIELD_COUNT": "Too many fields.",
+         "LIMIT_UNEXPECTED_FILE": "Unexpected field.",
+         "MISSING_FIELD_NAME": "Field name missing.",
+         "LIMIT_FIELD_NESTING": "Field name nesting too deep.",
+         "DEFAULT": "File upload failed."
+      }
+   },
+   "validation": {
+      "defaults": {
+         "field": "Field",
+         "value": "Value",
+         "email": "Email",
+         "url": "URL"
+      },
+      "common": {
+         "required": "{{field}} is required"
+      },
+      "string": {
+         "mustBeString": "{{field}} must be a string",
+         "cannotBeEmpty": "{{field}} cannot be empty",
+         "invalidUrl": "{{field}} must be a valid http/https URL",
+         "invalidObjectId": "{{field}} must be a valid MongoDB ObjectId."
+      },
+      "email": {
+         "invalid": "{{field}} must be a valid email address"
+      },
+      "number": {
+         "mustBeNumber": "{{field}} must be a number",
+         "mustBeValid": "{{field}} must be a valid number",
+         "mustBePositive": "{{field}} must be a positive number",
+         "mustBeInteger": "{{field}} must be an integer",
+         "mustBePositiveInt": "{{field}} must be a positive integer",
+         "min": "{{field}} must be at least {{min}}",
+         "max": "{{field}} must be at most {{max}}",
+         "mustBePositiveOptional": "{{field}} must be a positive number if provided"
+      },
+      "date": {
+         "mustBeValid": "{{field}} must be a valid date"
+      },
+      "enum": {
+         "mustBeOneOf": "{{field}} must be one of: {{values}}",
+         "mustBeValidString": "{{field}} must be a valid string"
+      },
+      "fields": {
+         "name": "Name",
+         "email": "Email",
+         "password": "Password",
+         "oldPassword": "Old Password",
+         "newPassword": "New Password",
+         "token": "Token",
+         "phone": "Phone",
+         "phoneNumber": "Phone Number",
+         "companyName": "Company Name",
+         "city": "City",
+         "address": "Address",
+         "postalCode": "Postal Code",
+         "fleetSize": "Fleet Size",
+         "note": "Note",
+         "patientName": "Patient Name",
+         "pickupAddress": "Pickup Address",
+         "pickupPostalCode": "Pickup Postal Code",
+         "destinationAddress": "Destination Address",
+         "destinationPostalCode": "Destination Postal Code",
+         "desiredArrivalTime": "Desired Arrival Time",
+         "tripIntent": "Trip Intent",
+         "companyId": "Company ID",
+         "insuranceName": "Insurance Name",
+         "insuranceNumber": "Insurance Number",
+         "vehicleType": "Vehicle Type",
+         "prescriptionReason": "Prescription Reason",
+         "bookingSurchargesId": "Booking Surcharges ID",
+         "page": "Page",
+         "limit": "Limit",
+         "searchTerm": "Search Term",
+         "bookingStatus": "Booking Status",
+         "bookingNumber": "Booking Number",
+         "bookingId": "Booking ID",
+         "paymentStatus": "Payment Status",
+         "bookingType": "Booking Type",
+         "sortBy": "Sort By",
+         "assignedDriverId": "Assigned Driver ID",
+         "sortOrder": "Sort Order",
+         "fromDate": "From Date",
+         "toDate": "To Date",
+         "referenceNumber": "Reference Number",
+         "paymentMethod": "Payment Method",
+         "driverId": "Driver ID",
+         "cancelReason": "Cancel Reason",
+         "status": "Status",
+         "baseFare": "Base Fare",
+         "perKm": "Per Kilometer Fare",
+         "vehicleDetails": "Vehicle Details",
+         "bankName": "Bank Name",
+         "accountHolder": "Account Holder",
+         "iban": "IBAN",
+         "bic": "BIC",
+         "country": "Country",
+         "currency": "Currency",
+         "surchargeLabel": "Surcharge Label",
+         "surchargeId": "Surcharge ID",
+         "amount": "Amount",
+         "role": "Role",
+         "userId": "User ID",
+         "companyCode": "Company Code"
+      },
+      "geo": {
+         "latitudeMustBeNumber": "Latitude must be a number",
+         "latitudeMin": "Latitude must be greater than or equal to -90",
+         "latitudeMax": "Latitude must be less than or equal to 90",
+         "latitudeBetween": "Latitude must be between -90 and 90",
+         "longitudeMustBeNumber": "Longitude must be a number",
+         "longitudeMin": "Longitude must be greater than or equal to -180",
+         "longitudeMax": "Longitude must be less than or equal to 180",
+         "longitudeBetween": "Longitude must be between -180 and 180"
+      },
+      "auth": {
+         "phoneMustBeString": "Phone number should be a string!",
+         "phoneInvalid": "Phone number is invalid!",
+         "companyNameMin3": "Min. 3 characters required!",
+         "radiusRequired": "Radius is required.",
+         "radiusMustBeNumber": "Radius must be a number in kilometers.",
+         "radiusPositive": "Radius must be greater than 0 km.",
+         "passwordMin6": "Password must be at least 6 characters"
+      },
+      "booking": {
+         "patientNameMin3": "Patient name must be at least 3 characters long",
+         "patientNameMax200": "Patient name cannot exceed 200 characters",
+         "invalidEmailFormat": "Invalid email format",
+         "phoneMustBeGerman": "Phone number should be a valid German number.",
+         "pickupLongitudeRequired": "Pickup longitude is required",
+         "pickupLatitudeRequired": "Pickup latitude is required",
+         "destinationLongitudeRequired": "Destination longitude is required",
+         "destinationLatitudeRequired": "Destination latitude is required",
+         "rideDateRequired": "Ride date is required",
+         "rideDateNotPast": "Ride date cannot be in the past",
+         "desiredArrivalTimeFormat": "Desired arrival time must be in 24-hour format (HH:MM), e.g., 14:30",
+         "notesMax500": "Notes cannot exceed 500 characters",
+         "samePickupAndDestination": "Pickup address and destination address cannot be the exact same location",
+         "bookingSurchargesRequired": "Booking surcharges is required",
+         "referenceRequiredForBankTransfer": "Reference number is required while payment method is BANK_TRANSFER",
+         "driverLongitudeRequired": "Driver's current longitude is required to start.",
+         "driverLatitudeRequired": "Driver's current latitude is required to start."
+      },
+      "driver": {
+         "phoneMustBeGerman": "Phone number should be a valid German number!"
+      },
+      "support": {
+         "nameRequired": "Name is required",
+         "validEmailRequired": "Valid email is required",
+         "subjectRequired": "Subject is required",
+         "messageRequired": "Message is required"
+      },
+      "faq": {
+         "questionRequired": "Question is required",
+         "answerRequired": "Answer is required"
+      },
+      "globalSurcharge": {
+         "labelRequired": "Label is required!"
+      },
+      "invoice": {
+         "monthYearFormat": "Month and year must be in the format JAN-2025"
+      }
+   },
+   "auth": {
+      "success": {
+         "signup": "Account created successfully. Please check your email to verify your account.",
+         "organizationLogin": "Organization logged in successfully!",
+         "adminLogin": "Admin logged in successfully!",
+         "driverLogin": "Driver logged in successfully!",
+         "profileRetrieved": "Profile retrieved successfully!",
+         "logout": "Logged out successfully!",
+         "emailVerified": "Email verified successfully!",
+         "verificationEmailResent": "Verification email resent successfully!",
+         "passwordResetLinkSent": "Password reset link sent to your email successfully!",
+         "passwordReset": "Password reset successfully!",
+         "profileUpdated": "Profile updated successfully!",
+         "passwordUpdated": "Password updated successfully!"
+      },
+      "errors": {
+         "tokenRequired": "Token is required.",
+         "emailRequired": "Email is required.",
+         "accountAlreadyExists": "You already have an account. Please log in.",
+         "accountPendingApproval": "Your account is pending approval. Please wait for admin verification.",
+         "accountBlocked": "Your account has been blocked. Please contact support.",
+         "accountRejectedByAdmin": "Your account has been rejected by admin. Please contact support.",
+         "accountRejected": "Your account has been rejected. Please contact support.",
+         "emailAlreadyExists": "An account already exists with this email address. Please log in or use a different email.",
+         "phoneAlreadyExists": "An account already exists with this phone number. Please use a different phone number.",
+         "companyAlreadyRegistered": "A company named \"{{companyName}}\" is already registered at postal code {{postalCode}}. Please verify your details or contact support if you believe this is an error.",
+         "legalDocumentsRequired": "Please provide company's legal documents.",
+         "profileImageUploadFailed": "Failed to upload profile image!",
+         "createUserFailed": "Failed to create user.",
+         "createCompanyFailed": "Failed to create company profile.",
+         "userDoesNotExist": "User does not exist.",
+         "credentialsMismatch": "Invalid credentials!",
+         "companyPortalOnly": "Only company accounts can access the organization portal.",
+         "verifyEmailToLogin": "Please verify your email address to log in.",
+         "portalPermissionDenied": "You don't have permission to log in to this portal.",
+         "profileNotFound": "User profile not found!",
+         "userNotFound": "User not found!",
+         "emailAlreadyVerified": "Email is already verified.",
+         "userWithEmailNotFound": "User with this email not found!",
+         "oldPasswordMismatch": "Old password doesn't match!",
+         "authTokenMissing": "Authorization token is missing.",
+         "invalidAccessToken": "Invalid access token.",
+         "notAuthorized": "You are not authorized!",
+         "notAuthorizedStatus": "You are not authorized. Your account status is {{status}}.",
+         "tokenExpiredRelogin": "Token has expired. Please log in again.",
+         "forbiddenResource": "You do not have permission to access this resource."
+      },
+      "jwt": {
+         "createFailed": "Failed to create authentication token.",
+         "expired": "JWT token has expired.",
+         "invalid": "Invalid JWT token.",
+         "notActive": "JWT token not active yet.",
+         "verifyFailed": "Failed to verify JWT token."
+      },
+      "status": {
+         "pending": "pending",
+         "active": "active",
+         "blocked": "blocked",
+         "rejected": "rejected"
+      }
+   },
+   "booking": {
+      "success": {
+         "created": "Booking created successfully!",
+         "retrievedAll": "Bookings are retrieved successfully!",
+         "paymentSubmitted": "Booking payment submitted successfully.",
+         "paymentVerified": "Payment verified successfully.",
+         "driverAssigned": "Driver assigned successfully.",
+         "driverUnassigned": "Driver unassigned successfully.",
+         "assignmentRejected": "Your assignment rejected successfully.",
+         "assignmentAccepted": "Assignment accepted successfully.",
+         "rideCancelled": "Ride cancelled successfully.",
+         "cashReceived": "Cash received for booking successfully.",
+         "rideStarted": "Ride started successfully! Live tracking is now active.",
+         "retrieved": "Booking retrieved successfully."
+      },
+      "status": {
+         "new": "New",
+         "assigned": "Assigned",
+         "accepted": "Accepted",
+         "approachingPickup": "Approaching pickup",
+         "atPickup": "At pickup",
+         "inTransit": "In transit",
+         "atDestination": "At destination",
+         "waiting": "Waiting",
+         "returnTrip": "Return trip",
+         "completed": "Completed",
+         "cancelled": "Cancelled"
+      },
+      "paymentStatus": {
+         "pending": "Pending",
+         "paymentSubmitted": "Payment submitted",
+         "paid": "Paid",
+         "failed": "Failed",
+         "refunded": "Refunded"
+      },
+      "paymentMethod": {
+         "cash": "Cash",
+         "card": "Card",
+         "bankTransfer": "Bank transfer",
+         "online": "Online"
+      },
+      "errors": {
+         "companyNotFound": "Company not found!",
+         "companyNotActive": "This company is not active!",
+         "companyHasNoDrivers": "Sorry. This company has no drivers.",
+         "rideDateInPast": "Ride date cannot be in the past.",
+         "distanceMustBePositive": "Distance must be greater than 0 km.",
+         "globalPricingNotSetup": "Global pricing is not set up yet.",
+         "invalidBookingOptions": "Invalid booking options selected.",
+         "notFound": "Booking not found.",
+         "notFoundById": "Booking not found with this ID.",
+         "privateNotFound": "Private booking not found.",
+         "driverAlreadyAssigned": "A driver has already been assigned to this booking.",
+         "cannotAssignInStatus": "You cannot assign a driver because the booking already has status \"{{status}}\".",
+         "onlyNewCanBeAssigned": "Only bookings with status \"{{status}}\" can be assigned.",
+         "bankTransferMustBePaidBeforeAssign": "Bank transfer bookings must be paid before assigning a driver.",
+         "notBelongsToCompany": "This booking does not belong to your company.",
+         "driverNotBelongsToCompany": "The selected driver does not belong to your company.",
+         "driverNotFoundOrInactive": "Driver not found or inactive.",
+         "driverScheduleConflict": "This driver already has another booking at the same date and time.",
+         "selfScheduleConflict": "You already have another booking at the same date and time.",
+         "noDriverAssigned": "No driver is currently assigned to this booking.",
+         "cannotUnassignInStatus": "You cannot unassign a driver because the booking already has status \"{{status}}\".",
+         "driverProfileNotFound": "Driver profile not found.",
+         "cannotRejectInStatus": "You cannot reject a booking with status \"{{status}}\".",
+         "notAssignedToYou": "This booking is not assigned to you.",
+         "accessDeniedNotAssignedToYou": "Access denied. This booking is not assigned to you.",
+         "cannotAcceptInStatus": "You cannot accept a booking with status \"{{status}}\".",
+         "cannotCancelInStatus": "You cannot cancel a booking with status \"{{status}}\".",
+         "cancelReasonRequired": "A reason must be provided to cancel the ride.",
+         "notFoundOrUnauthorized": "Booking details not found or unauthorized access.",
+         "completedCannotUpdate": "Completed bookings cannot be updated further.",
+         "cancelledCannotReactivate": "Cancelled bookings cannot be reactivated.",
+         "mustBeAssignedBeforeCompleted": "A ride must be assigned to a driver before it can be marked completed.",
+         "paymentOnlyForNewBooking": "You can submit payment info for new bookings only. Current status: \"{{status}}\".",
+         "verifyPaymentOnlyNewBooking": "You can only verify payments for new bookings. Current status: \"{{status}}\".",
+         "alreadyPaid": "This booking has already been fully paid.",
+         "paymentReferenceAlreadySubmitted": "A payment reference has already been submitted and is awaiting verification.",
+         "cashPaymentAlreadySubmitted": "Cash payment has already been marked as submitted and is awaiting verification.",
+         "paymentAlreadySubmitted": "Payment has already been submitted and is awaiting verification.",
+         "referenceNumberRequired": "Reference number is required.",
+         "updateBookingFailed": "Failed to update the booking.",
+         "updateTransactionFailed": "Failed to update the transaction.",
+         "cashVerifiedByDriver": "Cash payment will be verified by the driver.",
+         "onlySubmittedPaymentCanBeVerified": "Only bookings with a submitted payment can be verified. Current payment status: \"{{status}}\".",
+         "cashReceiveOnlyWhenAssigned": "You can only receive cash while the booking has status \"{{status}}\".",
+         "cashReceiveWrongMethod": "Driver can only receive cash payments. Payment method is \"{{method}}\".",
+         "updatePaymentStatusFailed": "Failed to update booking payment status.",
+         "updateTransactionInfoFailed": "Failed to update transaction info.",
+         "invalidCoordinates": "Invalid coordinates provided.",
+         "invalidStatus": "Invalid status provided.",
+         "invalidStatusTransition": "Invalid status transition from \"{{from}}\" to \"{{to}}\".",
+         "cashPendingBeforeComplete": "Booking payment is pending. Please receive the cash before completing the ride.",
+         "mustBeNearTargetToSetStatus": "You must be at the target location to set this status. You are currently about {{distance}} meters away (maximum allowed distance: 100 meters).",
+         "bookingNumberGenerationFailed": "Unable to generate a unique booking number. Please try again.",
+         "invalidRideDateTime": "Invalid ride date or ride time."
+      }
+   },
+   "admin": {
+      "success": {
+         "companiesFetched": "Companies fetched successfully!",
+         "companyStatusUpdated": "Company status updated successfully!",
+         "companyDeleted": "Company deleted successfully!",
+         "overviewFetched": "Admin overview fetched successfully!",
+         "companyOverviewFetched": "Company overview fetched successfully!"
+      },
+      "errors": {
+         "companyNotFound": "Company not found!",
+         "associatedUserNotFound": "User associated with company not found!"
+      }
+   },
+   "bank": {
+      "success": {
+         "created": "Bank details saved successfully!",
+         "updated": "Bank details updated successfully!",
+         "retrieved": "Bank details retrieved successfully!",
+         "publicRetrieved": "Public bank details retrieved successfully!"
+      },
+      "errors": {
+         "alreadyExists": "Bank details already exist for this user. Please update instead.",
+         "notFoundForUser": "Bank details not found for this user.",
+         "notFoundForCompany": "Bank details not found for this company."
+      }
+   },
+   "content": {
+      "types": {
+         "impressum": "Impressum",
+         "terms": "Terms",
+         "privacy": "Privacy"
+      },
+      "success": {
+         "updated": "{{type}} content updated successfully!",
+         "retrieved": "{{type}} content retrieved successfully!",
+         "retrievedAll": "Contents retrieved successfully!"
+      },
+      "errors": {
+         "notFound": "Content for '{{type}}' not found!"
+      }
+   },
+   "driver": {
+      "success": {
+         "created": "Driver created successfully!",
+         "retrievedAll": "All Drivers retrieved successfully",
+         "passwordUpdated": "Driver password updated successfully.",
+         "statusUpdated": "Driver status updated successfully.",
+         "deleted": "Driver is deleted successfully."
+      },
+      "errors": {
+         "createProfileFailed": "Failed to create driver profile.",
+         "notFound": "Driver not found!",
+         "profileNotActive": "Driver profile is not active yet.",
+         "profileDetailsNotSubmitted": "Driver profile details is not submitted yet.",
+         "notBelongsToCompany": "This driver does not belong to your company.",
+         "alreadyInStatus": "Driver is already {{status}}.",
+         "hasActiveBooking": "This driver has an active assigned booking.",
+         "deleteFailed": "Failed to delete driver.",
+         "deleteProfileFailed": "Failed to delete driver profile details."
+      }
+   },
+   "driverPortal": {
+      "success": {
+         "availableRidesFetched": "Available rides fetched successfully!",
+         "myRidesFetched": "My rides fetched successfully!",
+         "rideAccepted": "Ride accepted successfully!",
+         "rideReleased": "Ride released successfully!",
+         "overviewFetched": "Driver overview fetched successfully!"
+      },
+      "errors": {
+         "profileNotFound": "Driver profile not found!",
+         "bookingNotAvailable": "Booking not available or already assigned.",
+         "cannotReleaseBooking": "Cannot release this booking."
+      }
+   },
+   "faq": {
+      "success": {
+         "created": "FAQ created successfully!",
+         "retrievedAll": "FAQs retrieved successfully!",
+         "retrieved": "FAQ retrieved successfully!",
+         "updated": "FAQ updated successfully!",
+         "deleted": "FAQ deleted successfully!"
+      },
+      "errors": {
+         "notFound": "FAQ not found!"
+      }
+   },
+   "globalSurcharge": {
+      "success": {
+         "created": "Global surcharge created successfully",
+         "retrievedAll": "Global surcharges retrieved successfully",
+         "updated": "Global surcharge updated successfully",
+         "deleted": "Global surcharge deleted successfully"
+      },
+      "errors": {
+         "alreadyExists": "A global surcharge with this label already exists.",
+         "notFound": "Global surcharge not found."
+      }
+   },
+   "invoice": {
+      "success": {
+         "created": "Invoice created successfully!",
+         "retrievedAll": "All invoices retrieved successfully!",
+         "companyRetrieved": "Company invoices retrieved successfully!",
+         "statusUpdated": "Invoice status updated successfully!"
+      },
+      "errors": {
+         "monthYearRequired": "Month and year is required.",
+         "companyNotFound": "Company not found!",
+         "companyNotActive": "Company is not active. Current Status \"{{status}}\"",
+         "noNewBookings": "No New Bookings found for invoice!",
+         "createFailed": "Failed to create invoice record.",
+         "notFound": "Invoice not found!"
+      }
+   },
+   "postalCode": {
+      "success": {
+         "retrievedAll": "German postal codes retrieved successfully!",
+         "listRetrieved": "All unique postal codes retrieved successfully!",
+         "regionRetrieved": "Postal codes for region \"{{regionSlug}}\" retrieved successfully!",
+         "detailsRetrieved": "Postal code details and matching providers retrieved successfully!",
+         "statsRetrieved": "Postal code statistics retrieved successfully!",
+         "seeded": "German postal codes seeded successfully into database!"
+      },
+      "errors": {
+         "notFound": "German postal code / location \"{{codeOrSlug}}\" not found.",
+         "seedFileNotFound": "client_given_postal_codes_json.json file could not be found.",
+         "invalidSeedJson": "Invalid JSON format or empty results array."
+      }
+   },
+   "pricing": {
+      "success": {
+         "setup": "Global pricing setup successfully!",
+         "retrieved": "Global pricing retrieved successfully.",
+         "publicRetrieved": "Public pricing retrieved successfully."
+      },
+      "errors": {
+         "notSetup": "Pricing has not been setup yet!",
+         "notFound": "Pricing not found."
+      }
+   },
+   "support": {
+      "success": {
+         "created": "Support message submitted successfully!",
+         "retrievedAll": "Support messages retrieved successfully!",
+         "updated": "Support message updated successfully!",
+         "deleted": "Support message deleted successfully!"
+      },
+      "status": {
+         "new": "new",
+         "inProgress": "in progress",
+         "resolved": "resolved",
+         "none": "none"
+      },
+      "errors": {
+         "notFound": "Support message not found!",
+         "resolvedCannotChange": "Resolved support messages cannot be changed further.",
+         "alreadyInStatus": "Support message is already in '{{status}}' status.",
+         "invalidStatusTransition": "Invalid status transition from '{{from}}' to '{{to}}'. Allowed next status: {{allowed}}."
+      }
+   },
+   "surcharge": {
+      "success": {
+         "created": "Surcharge created successfully!",
+         "updated": "Surcharge updated successfully!",
+         "deleted": "Surcharge deleted successfully!",
+         "retrievedAll": "All surcharges are retrieved successfully!"
+      },
+      "errors": {
+         "invalidLabel": "Invalid surcharge label. It must be an Admin-defined charge module.",
+         "alreadyExists": "Already have a surcharge with this label!",
+         "notFound": "Surcharge not found with this ID for your company.",
+         "companyNotFound": "Company not found!"
+      }
+   },
+   "trackingState": {
+      "success": {
+         "fetched": "Tracking state fetched successfully!",
+         "started": "Tracking started successfully!",
+         "paused": "Tracking paused successfully!",
+         "progressUpdated": "Tracking progress updated successfully!",
+         "deleted": "Tracking state deleted successfully!"
+      },
+      "errors": {
+         "notFound": "Tracking state not found!"
+      }
+   },
+   "user": {
+      "success": {
+         "retrievedAll": "All companies retrieved successfully.",
+         "statusUpdated": "User status updated successfully.",
+         "companyRetrieved": "Company retrieved successfully."
+      },
+      "errors": {
+         "notFoundById": "User not found with this ID!",
+         "cannotChangeOwnStatus": "You cannot change your own account status!",
+         "noPermissionToChangeStatus": "You don't have permission to change this user status.",
+         "alreadyInStatus": "User account is already {{status}}.",
+         "companyNotFound": "Company not found!"
+      }
+   },
+   "transaction": {
+      "success": {
+         "created": "Transaction created successfully!"
+      }
+   }
+}

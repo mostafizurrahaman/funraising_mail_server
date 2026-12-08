@@ -10,8 +10,10 @@ import type {
 } from "./booking.validation";
 import type { TMulterFile } from "../../types/multer.types";
 import { notifyRideStatusChanged } from "../../configs/socket";
+import { getCurrentLocale, t } from "../../locale";
 
 const createGkbBooking = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    console.log(req.files);
    const files = req.files as TMulterFile[];
    const payload = req.body as TGkvBookingPayloadType;
@@ -21,12 +23,13 @@ const createGkbBooking = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.CREATED,
-      message: "Booking created successfully!",
+      message: t("booking.success.created", undefined, locale),
       data: result,
    });
 });
 
 const createPrivateBooking = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const payload = req.body as TPrivateBookingPayloadType;
 
    const result = await BookingServices.createPrivateBooking(payload);
@@ -34,11 +37,12 @@ const createPrivateBooking = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.CREATED,
-      message: "Booking created successfully!",
+      message: t("booking.success.created", undefined, locale),
       data: result,
    });
 });
 const getAllBookings = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const result = await BookingServices.getBookingsFromDB(
       req.query as unknown as TGetAllBookingQuery,
    );
@@ -46,24 +50,26 @@ const getAllBookings = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Bookings are retrieved successfully!",
+      message: t("booking.success.retrievedAll", undefined, locale),
       meta: result.meta,
       data: result.data,
    });
 });
 
 const payForBookingByID = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const bookingId = req.params.id as string;
    const result = await BookingServices.payForBookingByID(bookingId, req.body);
 
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Booking payment submitted successfully.",
+      message: t("booking.success.paymentSubmitted", undefined, locale),
       data: result,
    });
 });
 const verifyPayment = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
    const bookingId = req.params.id as string;
    const { referenceNumber } = req.body as TVerifyPayment;
@@ -76,12 +82,13 @@ const verifyPayment = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Payment verified successfully.",
+      message: t("booking.success.paymentVerified", undefined, locale),
       data: result,
    });
 });
 
 const assignDriverByCompany = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
    const bookingId = req.params.id as string;
    const { driverId } = req.body as TAssignDriverByCompanyPayloadType;
@@ -94,12 +101,13 @@ const assignDriverByCompany = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Driver assigned successfully.",
+      message: t("booking.success.driverAssigned", undefined, locale),
       data: result,
    });
 });
 
 const unassignDriverByCompany = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
    const bookingId = req.params.id as string;
    const result = await BookingServices.unassignDriverByCompany(user, bookingId);
@@ -107,12 +115,13 @@ const unassignDriverByCompany = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Driver unassigned successfully.",
+      message: t("booking.success.driverUnassigned", undefined, locale),
       data: result,
    });
 });
 
 const assignBookingToSelf = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
    const bookingId = req.params.id as string;
    const result = await BookingServices.assignBookingToSelf(user, bookingId);
@@ -120,12 +129,13 @@ const assignBookingToSelf = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Driver assigned successfully.",
+      message: t("booking.success.driverAssigned", undefined, locale),
       data: result,
    });
 });
 
 const rejectTheAssignment = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
    const bookingId = req.params.id as string;
    const result = await BookingServices.rejectAssignment(user, bookingId);
@@ -133,12 +143,13 @@ const rejectTheAssignment = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Your assignment rejected successfully.",
+      message: t("booking.success.assignmentRejected", undefined, locale),
       data: result,
    });
 });
 
 const acceptTheAssignment = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
    const bookingId = req.params.id as string;
    const result = await BookingServices.acceptAssignment(user, bookingId);
@@ -146,15 +157,16 @@ const acceptTheAssignment = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Assignment accepted successfully.",
+      message: t("booking.success.assignmentAccepted", undefined, locale),
       data: result,
    });
 });
 
 const cancelRideByDriver = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
    const bookingId = req.params.id as string;
-   const { cancelReason } = req.body;
+   const { cancelReason } = req.body ?? {};
    const result = await BookingServices.cancelRideByDriver(user, bookingId, cancelReason);
 
    notifyRideStatusChanged(bookingId, result.bookingStatus);
@@ -162,12 +174,13 @@ const cancelRideByDriver = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Ride cancelled successfully.",
+      message: t("booking.success.rideCancelled", undefined, locale),
       data: result,
    });
 });
 
 const cashReceivedForBooking = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
    const bookingId = req.params.id as string;
    const result = await BookingServices.cashReceiveForBookingByID(
@@ -177,17 +190,18 @@ const cashReceivedForBooking = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Cash received for booking successfully.",
+      message: t("booking.success.cashReceived", undefined, locale),
       data: result,
    });
 });
 
 const startBooking = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
    const bookingId = req.params.id as string;
-   const { longitude, latitude } = req.body;
+   const { longitude, latitude, status } = req.body ?? {};
 
-   const result = await BookingServices.updateBookingStatusByDriver(user, bookingId, req.body.status, {
+   const result = await BookingServices.updateBookingStatusByDriver(user, bookingId, status, {
       longitude,
       latitude,
    });
@@ -197,18 +211,19 @@ const startBooking = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Ride started successfully! Live tracking is now active.",
+      message: t("booking.success.rideStarted", undefined, locale),
       data: result,
    });
 });
 const getBookingByIdPublic = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const bookingId = req.params.id as string;
    const result = await BookingServices.getBookingByIdPublic(bookingId);
 
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Booking retrieved successfully.",
+      message: t("booking.success.retrieved", undefined, locale),
       data: result,
    });
 });

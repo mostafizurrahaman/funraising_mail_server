@@ -1,8 +1,10 @@
 import type multer from "multer";
-
+import httpStatus from "http-status";
 import type { Request } from "express";
 import { isFileExtensionAllowed } from "./filter-by-extension";
 import type { FileValidationConfig } from "../../types/multer.types";
+import { AppError } from "../../errors";
+import { getCurrentLocale, t } from "../../locale";
 
 export const multerFileFilter = (config: FileValidationConfig) => {
    return (
@@ -11,9 +13,23 @@ export const multerFileFilter = (config: FileValidationConfig) => {
       cb: multer.FileFilterCallback,
    ) => {
       try {
-         const isAllowed = isFileExtensionAllowed(file.originalname, config);
+         const locale = req.locale ?? getCurrentLocale();
+         const isAllowed = isFileExtensionAllowed(
+            file.originalname,
+            config,
+            locale,
+         );
          if (!isAllowed) {
-            cb(new Error(`File type not allowed: ${file.originalname}`));
+            return cb(
+               new AppError(
+                  httpStatus.BAD_REQUEST,
+                  t(
+                     "errors.upload.fileTypeNotAllowed",
+                     { filename: file.originalname },
+                     locale,
+                  ),
+               ),
+            );
          }
 
          cb(null, true);

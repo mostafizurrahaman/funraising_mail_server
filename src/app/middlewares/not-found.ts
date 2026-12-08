@@ -1,11 +1,15 @@
+import type { Request, Response } from "express";
 import httpStatus from "http-status";
-import { catchAsync, sendResponse } from "../utils";
+import { getCurrentLocale, t } from "../locale";
 
-export const notFound = catchAsync(async (req, res) => {
-   sendResponse(res, {
-      success: true,
-      statusCode: httpStatus.NOT_FOUND,
-      message: `API route not found!`,
-      data: null,
+export const notFound = (req: Request, res: Response) => {
+   const locale = req.locale ?? getCurrentLocale();
+   const message = t("common.routeNotFound", undefined, locale);
+
+   return res.status(httpStatus.NOT_FOUND).json({
+      success: false,
+      message,
+      errorSources: [{ path: "", message }],
+      stack: null,
    });
-});
+};

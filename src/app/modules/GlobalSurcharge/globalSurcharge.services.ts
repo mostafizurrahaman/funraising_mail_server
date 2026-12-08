@@ -7,6 +7,7 @@ import { GlobalSurcharge } from "./globalSurcharge.model";
 import { AppError } from "../../errors";
 import httpStatus from "http-status";
 import { Surcharge } from "../Surcharge/surcharge.model";
+import { t } from "../../locale";
 
 const createGlobalSurcharge = async (payload: TCreateGlobalSurchargePayload) => {
    const { label } = payload;
@@ -14,7 +15,7 @@ const createGlobalSurcharge = async (payload: TCreateGlobalSurchargePayload) => 
 
    const existing = await GlobalSurcharge.findOne({ labelSlug: slug });
    if (existing) {
-      throw new AppError(httpStatus.CONFLICT, "A global surcharge with this label already exists.");
+      throw new AppError(httpStatus.CONFLICT, t("globalSurcharge.errors.alreadyExists"));
    }
 
    const surcharge = await GlobalSurcharge.create({ label, labelSlug: slug });
@@ -31,13 +32,13 @@ const updateGlobalSurchargeById = async (id: string, payload: TUpdateGlobalSurch
       
       const existing = await GlobalSurcharge.findOne({ labelSlug: updateData.labelSlug, _id: { $ne: id } });
       if (existing) {
-         throw new AppError(httpStatus.CONFLICT, "A global surcharge with this label already exists.");
+         throw new AppError(httpStatus.CONFLICT, t("globalSurcharge.errors.alreadyExists"));
       }
    }
 
    const surcharge = await GlobalSurcharge.findByIdAndUpdate(id, updateData, { new: true });
    if (!surcharge) {
-      throw new AppError(httpStatus.NOT_FOUND, "Global surcharge not found.");
+      throw new AppError(httpStatus.NOT_FOUND, t("globalSurcharge.errors.notFound"));
    }
    return surcharge;
 };
@@ -49,7 +50,7 @@ const getAllGlobalSurcharges = async () => {
 const deleteGlobalSurchargeById = async (id: string) => {
    const surcharge = await GlobalSurcharge.findByIdAndDelete(id);
    if (!surcharge) {
-      throw new AppError(httpStatus.NOT_FOUND, "Global surcharge not found.");
+      throw new AppError(httpStatus.NOT_FOUND, t("globalSurcharge.errors.notFound"));
    }
 
    // Delete all associated Surcharges

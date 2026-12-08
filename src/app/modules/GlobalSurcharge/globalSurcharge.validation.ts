@@ -1,18 +1,21 @@
 import { z } from "zod";
+import { t } from "../../locale";
 
 const createGlobalSurchargeZodSchema = z.object({
    body: z.object({
       label: z.string({
-         message: "label is required!",
+         error: () => t("validation.globalSurcharge.labelRequired"),
       }),
    }),
 });
 
 const updateGlobalSurchargeZodSchema = z.object({
    body: z.object({
-      label: z.string({
-         message: "label is required!",
-      }).optional(),
+      label: z
+         .string({
+            error: () => t("validation.globalSurcharge.labelRequired"),
+         })
+         .optional(),
    }),
 });
 

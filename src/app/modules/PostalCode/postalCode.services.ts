@@ -5,6 +5,7 @@ import { AppError } from "../../errors";
 import { PostalCode } from "./postalCode.model";
 import { Company } from "../Company/company.model";
 import { geoLocationType } from "../Company/company.constants";
+import { t } from "../../locale";
 
 export const generatePostalCodeSlug = (
    postalCode: string | number,
@@ -105,7 +106,7 @@ const getPostalCodeByCodeOrSlug = async (codeOrSlug: string) => {
    if (!postalCodeDoc) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         `German postal code / location "${codeOrSlug}" not found.`,
+         t("postalCode.errors.notFound", { codeOrSlug }),
       );
    }
 
@@ -242,7 +243,7 @@ const seedPostalCodesFromJSON = async (customFilePath?: string) => {
    if (!targetPath) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         "client_given_postal_codes_json.json file could not be found.",
+         t("postalCode.errors.seedFileNotFound"),
       );
    }
 
@@ -254,7 +255,7 @@ const seedPostalCodesFromJSON = async (customFilePath?: string) => {
    if (!Array.isArray(results) || results.length === 0) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Invalid JSON format or empty results array.",
+         t("postalCode.errors.invalidSeedJson"),
       );
    }
 

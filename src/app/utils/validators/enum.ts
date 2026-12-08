@@ -1,4 +1,6 @@
 import { z, ZodIssueCode } from "zod";
+import { t } from "../../locale";
+import { resolveFieldName, type FieldNameResolver } from "./string";
 
 /**
  * Simple string enum validator.
@@ -9,16 +11,23 @@ import { z, ZodIssueCode } from "zod";
  */
 export const enumString = <T extends readonly string[]>(
    values: T,
-   fieldName = "Value",
+   fieldName: FieldNameResolver = () => t("validation.defaults.value"),
 ) =>
    z.enum(values, {
       error: (issue) => {
          if (issue.code === ZodIssueCode.invalid_value) {
             return {
-               message: `${fieldName} must be one of: ${values.join(", ")}`,
+               message: t("validation.enum.mustBeOneOf", {
+                  field: resolveFieldName(fieldName),
+                  values: values.join(", "),
+               }),
             };
          }
-         return { message: `${fieldName} must be a valid string` };
+         return {
+            message: t("validation.enum.mustBeValidString", {
+               field: resolveFieldName(fieldName),
+            }),
+         };
       },
    });
 
@@ -31,7 +40,7 @@ export const enumString = <T extends readonly string[]>(
  */
 export const optionalEnumString = <T extends readonly string[]>(
    values: T,
-   fieldName = "Value",
+   fieldName: FieldNameResolver = () => t("validation.defaults.value"),
 ) => enumString(values, fieldName).optional();
 
 /**
@@ -43,5 +52,5 @@ export const optionalEnumString = <T extends readonly string[]>(
  */
 export const nullableEnumString = <T extends readonly string[]>(
    values: T,
-   fieldName = "Value",
+   fieldName: FieldNameResolver = () => t("validation.defaults.value"),
 ) => enumString(values, fieldName).nullable();

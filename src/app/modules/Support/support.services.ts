@@ -2,6 +2,18 @@ import httpStatus from "http-status";
 import { AppError } from "../../errors";
 import { SupportMessage } from "./support.model";
 import type { ISupportMessage, SupportStatus } from "./support.interface";
+import { t, type TranslationKey } from "../../locale";
+
+const SUPPORT_STATUS_KEYS: Record<SupportStatus, TranslationKey> = {
+   new: "support.status.new",
+   in_progress: "support.status.inProgress",
+   resolved: "support.status.resolved",
+};
+
+const translateSupportStatus = (status: SupportStatus | string): string => {
+   const key = SUPPORT_STATUS_KEYS[status as SupportStatus];
+   return key ? t(key) : String(status);
+};
 
 // Sequential status change chain: new -> in_progress -> resolved
 export const SUPPORT_STATUS_CHAIN: Record<SupportStatus, SupportStatus[]> = {
@@ -78,7 +90,7 @@ const updateSupportMessage = async (
 ) => {
    const existing = await SupportMessage.findById(id);
    if (!existing) {
-      throw new AppError(httpStatus.NOT_FOUND, "Support message not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("support.errors.notFound"));
    }
 
    if (payload.status) {
@@ -87,22 +99,32 @@ const updateSupportMessage = async (
       if (currentStatus === "resolved") {
          throw new AppError(
             httpStatus.BAD_REQUEST,
-            "Resolved support messages cannot be changed further.",
+            t("support.errors.resolvedCannotChange"),
          );
       }
 
       if (payload.status === currentStatus) {
          throw new AppError(
             httpStatus.BAD_REQUEST,
-            `Support message is already in '${currentStatus}' status.`,
+            t("support.errors.alreadyInStatus", {
+               status: translateSupportStatus(currentStatus),
+            }),
          );
       }
 
       const allowedNext = SUPPORT_STATUS_CHAIN[currentStatus] || [];
       if (!allowedNext.includes(payload.status)) {
+         const allowed =
+            allowedNext.length > 0
+               ? allowedNext.map(translateSupportStatus).join(", ")
+               : t("support.status.none");
          throw new AppError(
             httpStatus.BAD_REQUEST,
-            `Invalid status transition from '${currentStatus}' to '${payload.status}'. Allowed next status: ${allowedNext.join(", ") || "none"}.`,
+            t("support.errors.invalidStatusTransition", {
+               from: translateSupportStatus(currentStatus),
+               to: translateSupportStatus(payload.status),
+               allowed,
+            }),
          );
       }
    }
@@ -118,7 +140,7 @@ const updateSupportMessage = async (
 const deleteSupportMessage = async (id: string) => {
    const result = await SupportMessage.findByIdAndDelete(id);
    if (!result) {
-      throw new AppError(httpStatus.NOT_FOUND, "Support message not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("support.errors.notFound"));
    }
    return result;
 };

@@ -3,6 +3,7 @@ import type { IAuthDoc } from "../Auth/auth.interface";
 import { Pricing } from "./pricing.model";
 import type { TUpdateOrCreatePayload } from "./pricing.validation";
 import httpStatus from "http-status";
+import { t } from "../../locale";
 
 // ** create and update base fare:
 const updateAndCreatePricing = async (
@@ -32,7 +33,7 @@ const getPricingForCompany = async () => {
    if (!existingPricing) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         "Pricing has not been setup yet!",
+         t("pricing.errors.notSetup"),
       );
    }
 
@@ -45,7 +46,7 @@ const getPublicPricingByCompanyId = async () => {
    if (!existingPricing) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         "Pricing not found.",
+         t("pricing.errors.notFound"),
       );
    }
 

@@ -1,12 +1,21 @@
 import z from "zod";
+import { t } from "../../locale";
 
 const createSupportSchema = z.object({
    body: z.object({
-      name: z.string({ error: "Name is required" }).min(2),
-      email: z.string({ error: "Valid email is required" }).email(),
+      name: z
+         .string({ error: () => t("validation.support.nameRequired") })
+         .min(2),
+      email: z
+         .string({ error: () => t("validation.support.validEmailRequired") })
+         .email({ error: () => t("validation.support.validEmailRequired") }),
       phone: z.string().optional(),
-      subject: z.string({ error: "Subject is required" }).min(2),
-      message: z.string({ error: "Message is required" }).min(5),
+      subject: z
+         .string({ error: () => t("validation.support.subjectRequired") })
+         .min(2),
+      message: z
+         .string({ error: () => t("validation.support.messageRequired") })
+         .min(5),
    }),
 });
 

@@ -1,8 +1,10 @@
 import httpStatus from "http-status";
 import { catchAsync, getUserFromRequest, sendResponse } from "../../utils";
 import { BankServices } from "./bank.services";
+import { getCurrentLocale, t } from "../../locale";
 
 const create = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
    const payload = req.body;
 
@@ -11,12 +13,13 @@ const create = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.CREATED,
-      message: "Bank details saved successfully!",
+      message: t("bank.success.created", undefined, locale),
       data: result,
    });
 });
 
 const update = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
    const payload = req.body;
 
@@ -25,12 +28,13 @@ const update = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Bank details updated successfully!",
+      message: t("bank.success.updated", undefined, locale),
       data: result,
    });
 });
 
 const getMyBank = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
 
    const result = await BankServices.getFromDB(user);
@@ -38,12 +42,13 @@ const getMyBank = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Bank details retrieved successfully!",
+      message: t("bank.success.retrieved", undefined, locale),
       data: result,
    });
 });
 
 const getPublicBankByCompanyId = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const { companyId } = req.params;
 
    const result = await BankServices.getPublicBankByCompanyId(companyId as string);
@@ -51,7 +56,7 @@ const getPublicBankByCompanyId = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Public bank details retrieved successfully!",
+      message: t("bank.success.publicRetrieved", undefined, locale),
       data: result,
    });
 });

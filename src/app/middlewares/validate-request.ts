@@ -1,14 +1,26 @@
-import type { ZodObject } from "zod";
+import { z, type ZodObject } from "zod";
+import { getCurrentLocale, runWithLocale } from "../locale";
 import { catchAsync } from "../utils";
 
 export const validateRequest = (schema: ZodObject) => {
    return catchAsync(async (req, res, next) => {
-      const { data, success, error } = await schema.safeParseAsync({
-         body: req.body,
-         params: req.params,
-         query: req.query,
-         cookies: req.cookies,
-      });
+      const locale = req.locale ?? getCurrentLocale();
+      const localeError =
+         locale === "en"
+            ? z.locales.en().localeError
+            : z.locales.de().localeError;
+
+      const { data, success, error } = await runWithLocale(locale, () =>
+         schema.safeParseAsync(
+            {
+               body: req.body,
+               params: req.params,
+               query: req.query,
+               cookies: req.cookies,
+            },
+            { error: localeError },
+         ),
+      );
 
       if (success) {
          if (data.body) {
@@ -21,7 +33,6 @@ export const validateRequest = (schema: ZodObject) => {
 
          next();
       } else {
-         console.log(error);
          next(error);
       }
    });

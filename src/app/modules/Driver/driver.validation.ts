@@ -1,7 +1,7 @@
+import { t } from "../../locale";
 import {
    GERMANY_PHONE_NUMBER_REGEX,
    sortingOrderValues,
-   sortOrder,
 } from "../../constants";
 import {
    enumString,
@@ -18,52 +18,66 @@ import { AuthStatus, AuthStatusValues } from "../Auth/auth.constant";
 
 const createSchema = z.object({
    body: z.object({
-      name: requiredString("name"),
-      email: requiredEmail("email"),
-      password: requiredString("password"),
-      phone: requiredString("phone").regex(GERMANY_PHONE_NUMBER_REGEX, {
-         error: "Phone number should be germany number!",
-      }),
-      vehicleDetails: requiredString("Vehicle details"),
+      name: requiredString(() => t("validation.fields.name")),
+      email: requiredEmail(() => t("validation.fields.email")),
+      password: requiredString(() => t("validation.fields.password")),
+      phone: requiredString(() => t("validation.fields.phone")).regex(
+         GERMANY_PHONE_NUMBER_REGEX,
+         {
+            error: () => t("validation.driver.phoneMustBeGerman"),
+         },
+      ),
+      vehicleDetails: requiredString(
+         () => t("validation.fields.vehicleDetails"),
+      ),
    }),
 });
 
 const getAllDrivers = z.object({
    query: z.object({
-      page: optionalNumber("Page").default(1),
-      limit: optionalNumber("Limit").default(10),
-      searchTerm: optionalString("Search term"),
-      sortBy: optionalEnumString(driverSortableFields, "Sort by"),
-      sortOrder: optionalEnumString(sortingOrderValues, "Sort order"),
-      status: optionalEnumString(AuthStatusValues, "Status"),
-      fromDate: optionalDate("From Date"),
-      toDate: optionalDate("To Date"),
+      page: optionalNumber(() => t("validation.fields.page")).default(1),
+      limit: optionalNumber(() => t("validation.fields.limit")).default(10),
+      searchTerm: optionalString(() => t("validation.fields.searchTerm")),
+      sortBy: optionalEnumString(
+         driverSortableFields,
+         () => t("validation.fields.sortBy"),
+      ),
+      sortOrder: optionalEnumString(
+         sortingOrderValues,
+         () => t("validation.fields.sortOrder"),
+      ),
+      status: optionalEnumString(
+         AuthStatusValues,
+         () => t("validation.fields.status"),
+      ),
+      fromDate: optionalDate(() => t("validation.fields.fromDate")),
+      toDate: optionalDate(() => t("validation.fields.toDate")),
    }),
 });
 
 const setNewPassword = z.object({
    params: z.object({
-      driverId: requiredString("Driver ID"),
+      driverId: requiredString(() => t("validation.fields.driverId")),
    }),
    body: z.object({
-      newPassword: requiredString("New password"),
+      newPassword: requiredString(() => t("validation.fields.newPassword")),
    }),
 });
 
 const updateStatusSchema = z.object({
    params: z.object({
-      driverId: requiredString("Driver ID"),
+      driverId: requiredString(() => t("validation.fields.driverId")),
    }),
    body: z.object({
       status: enumString(
          [AuthStatus.ACTIVE, AuthStatus.BLOCKED, AuthStatus.REJECTED],
-         "status",
+         () => t("validation.fields.status"),
       ),
    }),
 });
 const driverDeleteByIDSchema = z.object({
    params: z.object({
-      driverId: requiredString("Driver ID"),
+      driverId: requiredString(() => t("validation.fields.driverId")),
    }),
 });
 

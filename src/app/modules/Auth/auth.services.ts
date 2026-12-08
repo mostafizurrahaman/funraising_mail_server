@@ -1,3 +1,4 @@
+import { t } from "../../locale";
 import { AppError } from "../../errors";
 import { Auth } from "./auth.model";
 import type {
@@ -67,25 +68,25 @@ const signupIntoDB = async (
             case AuthStatus.ACTIVE:
                throw new AppError(
                   httpStatus.CONFLICT,
-                  "You already have an account. Please log in.",
+                  t("auth.errors.accountAlreadyExists"),
                );
 
             case AuthStatus.PENDING:
                throw new AppError(
                   httpStatus.CONFLICT,
-                  "Your account is pending approval. Please wait for admin verification.",
+                  t("auth.errors.accountPendingApproval"),
                );
 
             case AuthStatus.BLOCKED:
                throw new AppError(
                   httpStatus.FORBIDDEN,
-                  "Your account has been blocked. Please contact support.",
+                  t("auth.errors.accountBlocked"),
                );
 
             case AuthStatus.REJECTED:
                throw new AppError(
                   httpStatus.CONFLICT,
-                  "Your account has been rejected by admin. Please contact support.",
+                  t("auth.errors.accountRejectedByAdmin"),
                );
          }
       }
@@ -94,7 +95,7 @@ const signupIntoDB = async (
       if (isForEmail) {
          throw new AppError(
             httpStatus.CONFLICT,
-            "An account already exists with this email address. Please log in or use a different email.",
+            t("auth.errors.emailAlreadyExists"),
          );
       }
 
@@ -102,7 +103,7 @@ const signupIntoDB = async (
       if (isForPhone) {
          throw new AppError(
             httpStatus.CONFLICT,
-            "An account already exists with this phone number. Please use a different phone number.",
+            t("auth.errors.phoneAlreadyExists"),
          );
       }
    }
@@ -114,7 +115,10 @@ const signupIntoDB = async (
    if (existingCompany) {
       throw new AppError(
          httpStatus.CONFLICT,
-         `A company named "${companyName}" is already registered at postal code ${postalCode}. Please verify your details or contact support if you believe this is an error.`,
+         t("auth.errors.companyAlreadyRegistered", {
+            companyName,
+            postalCode,
+         }),
       );
    }
 
@@ -126,7 +130,7 @@ const signupIntoDB = async (
       });
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Please provide company's legal documents.",
+         t("auth.errors.legalDocumentsRequired"),
       );
    }
 
@@ -140,7 +144,7 @@ const signupIntoDB = async (
    if (!image && profileImage) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         "Failed to upload profile image!",
+         t("auth.errors.profileImageUploadFailed"),
       );
    }
 
@@ -184,7 +188,10 @@ const signupIntoDB = async (
       );
 
       if (!user) {
-         throw new AppError(httpStatus.BAD_REQUEST, "Failed to create user.");
+         throw new AppError(
+            httpStatus.BAD_REQUEST,
+            t("auth.errors.createUserFailed"),
+         );
       }
 
       const companyCode = await generateUniqueCompanyCode();
@@ -218,7 +225,7 @@ const signupIntoDB = async (
       if (!company) {
          throw new AppError(
             httpStatus.BAD_REQUEST,
-            "Failed to create company profile.",
+            t("auth.errors.createCompanyFailed"),
          );
       }
 
@@ -273,7 +280,10 @@ const organizationLogin = async (payload: TLoginPayload) => {
    }).select("+passwordHash");
 
    if (!existingUser) {
-      throw new AppError(httpStatus.NOT_FOUND, "User doesn't exists");
+      throw new AppError(
+         httpStatus.NOT_FOUND,
+         t("auth.errors.userDoesNotExist"),
+      );
    }
 
    // ? Match  the password:
@@ -282,14 +292,17 @@ const organizationLogin = async (payload: TLoginPayload) => {
       existingUser.passwordHash,
    );
    if (!isPasswordMatched) {
-      throw new AppError(httpStatus.BAD_REQUEST, "Credential not matched!");
+      throw new AppError(
+         httpStatus.BAD_REQUEST,
+         t("auth.errors.credentialsMismatch"),
+      );
    }
 
    // ?? Check is this user organization:
    if (existingUser?.role !== "company") {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "Only company accounts can access the organization portal.",
+         t("auth.errors.companyPortalOnly"),
       );
    }
 
@@ -298,22 +311,23 @@ const organizationLogin = async (payload: TLoginPayload) => {
       if (!existingUser.isVerified) {
          throw new AppError(
             httpStatus.FORBIDDEN,
-            "Please verify your email address to log in.",
+            t("auth.errors.verifyEmailToLogin"),
          );
       }
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Your account is pending approval. Please wait for admin verification.",
+         t("auth.errors.accountPendingApproval"),
       );
    }
 
-   if (
-      existingUser.status === AuthStatus.BLOCKED ||
-      existingUser.status === AuthStatus.REJECTED
-   ) {
+   if (existingUser.status === AuthStatus.BLOCKED) {
+      throw new AppError(httpStatus.FORBIDDEN, t("auth.errors.accountBlocked"));
+   }
+
+   if (existingUser.status === AuthStatus.REJECTED) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         `Your account has been ${existingUser.status?.toLowerCase()}. Please contact support.`,
+         t("auth.errors.accountRejected"),
       );
    }
 
@@ -358,7 +372,10 @@ const adminLogin = async (payload: TLoginPayload) => {
    }).select("+passwordHash");
 
    if (!existingUser) {
-      throw new AppError(httpStatus.NOT_FOUND, "User doesn't exists");
+      throw new AppError(
+         httpStatus.NOT_FOUND,
+         t("auth.errors.userDoesNotExist"),
+      );
    }
 
    // ? Match  the password:
@@ -367,14 +384,17 @@ const adminLogin = async (payload: TLoginPayload) => {
       existingUser.passwordHash,
    );
    if (!isPasswordMatched) {
-      throw new AppError(httpStatus.BAD_REQUEST, "Credential not matched!");
+      throw new AppError(
+         httpStatus.BAD_REQUEST,
+         t("auth.errors.credentialsMismatch"),
+      );
    }
 
    // ?? Check is this user admin or super admin:
    if (AuthPermission?.[existingUser.role] < AuthPermission[AuthRole.ADMIN]) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "You don't have permission to login into this portal.",
+         t("auth.errors.portalPermissionDenied"),
       );
    }
 
@@ -382,17 +402,18 @@ const adminLogin = async (payload: TLoginPayload) => {
    if (existingUser.status === AuthStatus.PENDING) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Your account is pending approval. Please wait for admin verification.",
+         t("auth.errors.accountPendingApproval"),
       );
    }
 
-   if (
-      existingUser.status === AuthStatus.BLOCKED ||
-      existingUser.status === AuthStatus.REJECTED
-   ) {
+   if (existingUser.status === AuthStatus.BLOCKED) {
+      throw new AppError(httpStatus.FORBIDDEN, t("auth.errors.accountBlocked"));
+   }
+
+   if (existingUser.status === AuthStatus.REJECTED) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         `Your account has been ${existingUser.status?.toLowerCase()}. Please contact support.`,
+         t("auth.errors.accountRejected"),
       );
    }
 
@@ -437,7 +458,10 @@ const driverLogin = async (payload: TLoginPayload) => {
    }).select("+passwordHash");
 
    if (!existingUser) {
-      throw new AppError(httpStatus.NOT_FOUND, "User doesn't exists");
+      throw new AppError(
+         httpStatus.NOT_FOUND,
+         t("auth.errors.userDoesNotExist"),
+      );
    }
 
    // ? Match  the password:
@@ -446,14 +470,17 @@ const driverLogin = async (payload: TLoginPayload) => {
       existingUser.passwordHash,
    );
    if (!isPasswordMatched) {
-      throw new AppError(httpStatus.BAD_REQUEST, "Credential not matched!");
+      throw new AppError(
+         httpStatus.BAD_REQUEST,
+         t("auth.errors.credentialsMismatch"),
+      );
    }
 
    // ?? Check is this user driver?:
    if (AuthPermission?.[existingUser.role] < AuthPermission[AuthRole.DRIVER]) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "You don't have permission to login into this portal.",
+         t("auth.errors.portalPermissionDenied"),
       );
    }
 
@@ -462,22 +489,23 @@ const driverLogin = async (payload: TLoginPayload) => {
       if (!existingUser.isVerified) {
          throw new AppError(
             httpStatus.FORBIDDEN,
-            "Please verify your email address to log in.",
+            t("auth.errors.verifyEmailToLogin"),
          );
       }
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Your account is pending approval. Please wait for admin verification.",
+         t("auth.errors.accountPendingApproval"),
       );
    }
 
-   if (
-      existingUser.status === AuthStatus.BLOCKED ||
-      existingUser.status === AuthStatus.REJECTED
-   ) {
+   if (existingUser.status === AuthStatus.BLOCKED) {
+      throw new AppError(httpStatus.FORBIDDEN, t("auth.errors.accountBlocked"));
+   }
+
+   if (existingUser.status === AuthStatus.REJECTED) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         `Your account has been ${existingUser.status?.toLowerCase()}. Please contact support.`,
+         t("auth.errors.accountRejected"),
       );
    }
 
@@ -621,7 +649,10 @@ const getProfileFromDB = async (user: IAuthDoc) => {
 
    console.dir(pipeline, { depth: Infinity });
    if (!profile?.[0]) {
-      throw new AppError(httpStatus.NOT_FOUND, "User profile not found!");
+      throw new AppError(
+         httpStatus.NOT_FOUND,
+         t("auth.errors.profileNotFound"),
+      );
    }
    return profile?.[0];
 };
@@ -634,12 +665,15 @@ const verifyEmail = async (token: string) => {
    // 2. Find the user
    const user = await Auth.findById(decoded._id);
    if (!user) {
-      throw new AppError(httpStatus.NOT_FOUND, "User not found");
+      throw new AppError(httpStatus.NOT_FOUND, t("auth.errors.userNotFound"));
    }
 
    // 3. Check if already verified
    if (user.isVerified) {
-      throw new AppError(httpStatus.BAD_REQUEST, "Email is already verified");
+      throw new AppError(
+         httpStatus.BAD_REQUEST,
+         t("auth.errors.emailAlreadyVerified"),
+      );
    }
 
    // 4. Update the user status and isVerified flag
@@ -654,11 +688,14 @@ const verifyEmail = async (token: string) => {
 const resendVerificationEmail = async (email: string) => {
    const user = await Auth.findOne({ email });
    if (!user) {
-      throw new AppError(httpStatus.NOT_FOUND, "User not found");
+      throw new AppError(httpStatus.NOT_FOUND, t("auth.errors.userNotFound"));
    }
 
    if (user.isVerified) {
-      throw new AppError(httpStatus.BAD_REQUEST, "Email is already verified");
+      throw new AppError(
+         httpStatus.BAD_REQUEST,
+         t("auth.errors.emailAlreadyVerified"),
+      );
    }
 
    // Generate new verification token
@@ -695,7 +732,10 @@ const resendVerificationEmail = async (email: string) => {
 const forgetPassword = async (payload: TForgetPasswordPayload) => {
    const user = await Auth.findOne({ email: payload.email });
    if (!user) {
-      throw new AppError(httpStatus.NOT_FOUND, "User with this email not found!");
+      throw new AppError(
+         httpStatus.NOT_FOUND,
+         t("auth.errors.userWithEmailNotFound"),
+      );
    }
 
    const resetToken = createToken(
@@ -733,7 +773,7 @@ const resetPassword = async (payload: TResetPasswordPayload) => {
 
    const user = await Auth.findById(decoded._id);
    if (!user) {
-      throw new AppError(httpStatus.NOT_FOUND, "User not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("auth.errors.userNotFound"));
    }
 
    const passwordHash = await hashPassword(payload.password, configs.passwordSaltRound);
@@ -752,7 +792,7 @@ const updateProfile = async (
 ) => {
    const user = await Auth.findById(userContext._id);
    if (!user) {
-      throw new AppError(httpStatus.NOT_FOUND, "User not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("auth.errors.userNotFound"));
    }
 
    if (payload.name) user.name = payload.name;
@@ -782,12 +822,15 @@ const updatePassword = async (
 ) => {
    const user = await Auth.findById(userContext._id).select("+passwordHash");
    if (!user) {
-      throw new AppError(httpStatus.NOT_FOUND, "User not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("auth.errors.userNotFound"));
    }
 
    const isPasswordMatch = await comparePassword(payload.oldPassword, user.passwordHash);
    if (!isPasswordMatch) {
-      throw new AppError(httpStatus.FORBIDDEN, "Old password doesn't match!");
+      throw new AppError(
+         httpStatus.FORBIDDEN,
+         t("auth.errors.oldPasswordMismatch"),
+      );
    }
 
    const newPasswordHash = await hashPassword(payload.newPassword, configs.passwordSaltRound);

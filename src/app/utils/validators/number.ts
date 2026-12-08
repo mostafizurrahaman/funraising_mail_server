@@ -1,9 +1,13 @@
 import { z, ZodIssueCode } from "zod";
+import { t } from "../../locale";
+import { resolveFieldName, type FieldNameResolver } from "./string";
 
 /**
  * Required number (coerces string to number)
  */
-export const requiredNumber = (fieldName = "Value") =>
+export const requiredNumber = (
+   fieldName: FieldNameResolver = () => t("validation.defaults.value"),
+) =>
    z.coerce
       .number({
          error: (issue) => {
@@ -11,64 +15,112 @@ export const requiredNumber = (fieldName = "Value") =>
                issue.code === ZodIssueCode.invalid_type &&
                issue.input === undefined
             ) {
-               return `${fieldName} is required`;
+               return t("validation.common.required", {
+                  field: resolveFieldName(fieldName),
+               });
             }
             if (issue.code === ZodIssueCode.invalid_type) {
-               return `${fieldName} must be a number`;
+               return t("validation.number.mustBeNumber", {
+                  field: resolveFieldName(fieldName),
+               });
             }
             return undefined;
          },
       })
       .refine((v) => !Number.isNaN(v), {
-         message: `${fieldName} must be a valid number`,
+         error: () =>
+            t("validation.number.mustBeValid", {
+               field: resolveFieldName(fieldName),
+            }),
       });
 
 /**
  * Positive number (> 0)
  */
-export const positiveNumber = (fieldName = "Value") =>
+export const positiveNumber = (
+   fieldName: FieldNameResolver = () => t("validation.defaults.value"),
+) =>
    requiredNumber(fieldName).positive({
-      message: `${fieldName} must be a positive number`,
+      error: () =>
+         t("validation.number.mustBePositive", {
+            field: resolveFieldName(fieldName),
+         }),
    });
 
 /**
  * Integer number (no decimals)
  */
-export const integerNumber = (fieldName = "Value") =>
+export const integerNumber = (
+   fieldName: FieldNameResolver = () => t("validation.defaults.value"),
+) =>
    requiredNumber(fieldName).int({
-      message: `${fieldName} must be an integer`,
+      error: () =>
+         t("validation.number.mustBeInteger", {
+            field: resolveFieldName(fieldName),
+         }),
    });
 
 /**
  * Positive integer (>0 and no decimals)
  */
-export const positiveInt = (fieldName = "Value") =>
+export const positiveInt = (
+   fieldName: FieldNameResolver = () => t("validation.defaults.value"),
+) =>
    integerNumber(fieldName).positive({
-      message: `${fieldName} must be a positive integer`,
+      error: () =>
+         t("validation.number.mustBePositiveInt", {
+            field: resolveFieldName(fieldName),
+         }),
    });
 
 /**
  * Inclusive range number
  */
-export const rangedNumber = (fieldName = "Value", min: number, max: number) =>
+export const rangedNumber = (
+   fieldName: FieldNameResolver = () => t("validation.defaults.value"),
+   min: number,
+   max: number,
+) =>
    requiredNumber(fieldName)
-      .min(min, { message: `${fieldName} must be at least ${min}` })
-      .max(max, { message: `${fieldName} must be at most ${max}` });
+      .min(min, {
+         error: () =>
+            t("validation.number.min", {
+               field: resolveFieldName(fieldName),
+               min,
+            }),
+      })
+      .max(max, {
+         error: () =>
+            t("validation.number.max", {
+               field: resolveFieldName(fieldName),
+               max,
+            }),
+      });
 
 /**
  * Optional number
  */
-export const optionalNumber = (fieldName = "Value") =>
+export const optionalNumber = (
+   fieldName: FieldNameResolver = () => t("validation.defaults.value"),
+) =>
    z.coerce
       .number({
-         error: () => `${fieldName} must be a number`,
+         error: () =>
+            t("validation.number.mustBeNumber", {
+               field: resolveFieldName(fieldName),
+            }),
       })
       .optional();
 
 /**
  * Optional positive number
  */
-export const optionalPositive = (fieldName = "Value") =>
+export const optionalPositive = (
+   fieldName: FieldNameResolver = () => t("validation.defaults.value"),
+) =>
    optionalNumber(fieldName).refine((v) => v === undefined || v > 0, {
-      message: `${fieldName} must be a positive number if provided`,
+      error: () =>
+         t("validation.number.mustBePositiveOptional", {
+            field: resolveFieldName(fieldName),
+         }),
    });

@@ -13,6 +13,7 @@
       },
 
       // Bundler mode
+      "resolveJsonModule": true,
       "esModuleInterop": true,
       "noEmit": false,
 

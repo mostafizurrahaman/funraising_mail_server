@@ -1,13 +1,26 @@
 import httpStatus from "http-status";
-import type { TAuthRole } from "../modules/Auth/auth.interface";
+import type {
+   TAuthRole,
+   TAuthStatus,
+} from "../modules/Auth/auth.interface";
 import { catchAsync, verifyToken } from "../utils";
 import { AppError } from "../errors";
 import { configs } from "../configs";
 import { Auth } from "../modules/Auth/auth.model";
 import { AuthStatus } from "../modules/Auth/auth.constant";
+import { getCurrentLocale, t, type TranslationKey } from "../locale";
+
+const AUTH_STATUS_KEYS: Record<TAuthStatus, TranslationKey> = {
+   [AuthStatus.PENDING]: "auth.status.pending",
+   [AuthStatus.ACTIVE]: "auth.status.active",
+   [AuthStatus.BLOCKED]: "auth.status.blocked",
+   [AuthStatus.REJECTED]: "auth.status.rejected",
+};
 
 export const auth = (...requiredRoles: TAuthRole[]) => {
    return catchAsync(async (req, res, next) => {
+      const locale = req.locale ?? getCurrentLocale();
+
       /**
        * 1. Extract access token
        */
@@ -15,7 +28,7 @@ export const auth = (...requiredRoles: TAuthRole[]) => {
       if (!authHeader?.startsWith("Bearer ")) {
          throw new AppError(
             httpStatus.UNAUTHORIZED,
-            "Authorization token is missing",
+            t("auth.errors.authTokenMissing", undefined, locale),
          );
       }
 
@@ -24,10 +37,17 @@ export const auth = (...requiredRoles: TAuthRole[]) => {
       /**
        * 2. Verify and decode token
        */
-      const decoded = verifyToken(token as string, configs.accessTokenSecret);
+      const decoded = verifyToken(
+         token as string,
+         configs.accessTokenSecret,
+         locale,
+      );
 
       if (!decoded?.email) {
-         throw new AppError(httpStatus.UNAUTHORIZED, "Invalid access token");
+         throw new AppError(
+            httpStatus.UNAUTHORIZED,
+            t("auth.errors.invalidAccessToken", undefined, locale),
+         );
       }
 
       /**
@@ -35,13 +55,24 @@ export const auth = (...requiredRoles: TAuthRole[]) => {
        */
       const user = await Auth.findOne({ email: decoded.email });
       if (!user) {
-         throw new AppError(httpStatus.UNAUTHORIZED, "You are not authorized!");
+         throw new AppError(
+            httpStatus.UNAUTHORIZED,
+            t("auth.errors.notAuthorized", undefined, locale),
+         );
       }
 
       if (user.status !== AuthStatus.ACTIVE) {
+         const statusKey = AUTH_STATUS_KEYS[user.status as TAuthStatus];
+         const localizedStatus = statusKey
+            ? t(statusKey, undefined, locale)
+            : String(user.status);
          throw new AppError(
             httpStatus.FORBIDDEN,
-            `You are not authorized. You account status ${user.status}`,
+            t(
+               "auth.errors.notAuthorizedStatus",
+               { status: localizedStatus },
+               locale,
+            ),
          );
       }
 
@@ -57,7 +88,7 @@ export const auth = (...requiredRoles: TAuthRole[]) => {
       ) {
          throw new AppError(
             httpStatus.UNAUTHORIZED,
-            "Token has expired. Please log in again",
+            t("auth.errors.tokenExpiredRelogin", undefined, locale),
          );
       }
 
@@ -67,7 +98,7 @@ export const auth = (...requiredRoles: TAuthRole[]) => {
       if (requiredRoles.length && !requiredRoles.includes(user.role)) {
          throw new AppError(
             httpStatus.FORBIDDEN,
-            "You do not have permission to access this resource",
+            t("auth.errors.forbiddenResource", undefined, locale),
          );
       }
 

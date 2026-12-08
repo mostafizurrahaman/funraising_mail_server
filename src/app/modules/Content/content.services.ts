@@ -2,6 +2,13 @@ import httpStatus from "http-status";
 import { AppError } from "../../errors";
 import { Content } from "./content.model";
 import type { ContentType, IContent } from "./content.interface";
+import { t, type TranslationKey } from "../../locale";
+
+const CONTENT_TYPE_KEYS: Record<ContentType, TranslationKey> = {
+   impressum: "content.types.impressum",
+   terms: "content.types.terms",
+   privacy: "content.types.privacy",
+};
 
 const DEFAULT_CONTENTS: Record<ContentType, { title: string; content: string }> = {
    impressum: {
@@ -76,7 +83,12 @@ const getContentByType = async (type: ContentType) => {
    }
 
    if (!doc) {
-      throw new AppError(httpStatus.NOT_FOUND, `Content for '${type}' not found!`);
+      const typeKey = CONTENT_TYPE_KEYS[type];
+      const localizedType = typeKey ? t(typeKey) : String(type);
+      throw new AppError(
+         httpStatus.NOT_FOUND,
+         t("content.errors.notFound", { type: localizedType }),
+      );
    }
 
    return doc;

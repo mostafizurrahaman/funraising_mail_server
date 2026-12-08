@@ -8,6 +8,7 @@ import httpStatus from "http-status";
 import { AppError } from "../../errors";
 import { AuthServices } from "./auth.services";
 import { TMulterFile } from "@/app/types/multer.types";
+import { getCurrentLocale, t } from "../../locale";
 
 interface ISignUpFiles {
    profileImage: TMulterFile[];
@@ -16,6 +17,7 @@ interface ISignUpFiles {
 
 // 1. Signup (Owner)
 const signUp = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const payload = req.body;
    console.log(req.files);
    const files = req.files as unknown as ISignUpFiles;
@@ -35,14 +37,14 @@ const signUp = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.CREATED,
-      message:
-         "Account created successfully. Please check your email to verify your account.",
+      message: t("auth.success.signup", undefined, locale),
       data: result,
    });
 });
 
 // ? Organization Login:
 const organizationLogin = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const payload = req.body;
 
    const result = await AuthServices.organizationLogin(payload);
@@ -58,12 +60,13 @@ const organizationLogin = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Organization logged in successfully!",
+      message: t("auth.success.organizationLogin", undefined, locale),
       data: result,
    });
 });
 
 const adminLogin = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const payload = req.body;
 
    const result = await AuthServices.adminLogin(payload);
@@ -79,12 +82,13 @@ const adminLogin = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Admin logged in successfully!",
+      message: t("auth.success.adminLogin", undefined, locale),
       data: result,
    });
 });
 
 const driverLogin = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const payload = req.body;
 
    const result = await AuthServices.driverLogin(payload);
@@ -100,13 +104,14 @@ const driverLogin = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Driver logged in successfully!",
+      message: t("auth.success.driverLogin", undefined, locale),
       data: result,
    });
 });
 
 // ?? Get my profile:
 const getMe = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
 
    const result = await AuthServices.getProfileFromDB(user);
@@ -114,13 +119,14 @@ const getMe = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Profile retrieved successfully!",
+      message: t("auth.success.profileRetrieved", undefined, locale),
       data: result,
    });
 });
 
 // ?? Logout
 const logout = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    res.clearCookie("refreshToken", {
       httpOnly: false,
       secure: true,
@@ -131,17 +137,21 @@ const logout = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Logged out successfully!",
+      message: t("auth.success.logout", undefined, locale),
       data: null,
    });
 });
 
 // ?? Verify Email
 const verifyEmail = catchAsync(async (req, res) => {
-   const { token } = req.body;
+   const locale = req.locale ?? getCurrentLocale();
+   const { token } = req.body ?? {};
 
    if (!token) {
-      throw new AppError(httpStatus.BAD_REQUEST, "Token is required");
+      throw new AppError(
+         httpStatus.BAD_REQUEST,
+         t("auth.errors.tokenRequired", undefined, locale),
+      );
    }
 
    const result = await AuthServices.verifyEmail(token);
@@ -149,17 +159,21 @@ const verifyEmail = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Email verified successfully!",
+      message: t("auth.success.emailVerified", undefined, locale),
       data: result,
    });
 });
 
 // ?? Resend Verification Email
 const resendVerificationEmail = catchAsync(async (req, res) => {
-   const { email } = req.body;
+   const locale = req.locale ?? getCurrentLocale();
+   const { email } = req.body ?? {};
 
    if (!email) {
-      throw new AppError(httpStatus.BAD_REQUEST, "Email is required");
+      throw new AppError(
+         httpStatus.BAD_REQUEST,
+         t("auth.errors.emailRequired", undefined, locale),
+      );
    }
 
    const result = await AuthServices.resendVerificationEmail(email);
@@ -167,36 +181,39 @@ const resendVerificationEmail = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Verification email resent successfully!",
+      message: t("auth.success.verificationEmailResent", undefined, locale),
       data: result,
    });
 });
 
 const forgetPassword = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const payload = req.body;
    await AuthServices.forgetPassword(payload);
 
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Password reset link sent to your email successfully!",
+      message: t("auth.success.passwordResetLinkSent", undefined, locale),
       data: null,
    });
 });
 
 const resetPassword = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const payload = req.body;
    await AuthServices.resetPassword(payload);
 
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Password reset successfully!",
+      message: t("auth.success.passwordReset", undefined, locale),
       data: null,
    });
 });
 
 const updateProfile = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
    const payload = req.body;
    const files = req.files as unknown as { profileImage?: TMulterFile[] };
@@ -207,12 +224,13 @@ const updateProfile = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Profile updated successfully!",
+      message: t("auth.success.profileUpdated", undefined, locale),
       data: result,
    });
 });
 
 const updatePassword = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
    const payload = req.body;
 
@@ -221,7 +239,7 @@ const updatePassword = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.OK,
-      message: "Password updated successfully!",
+      message: t("auth.success.passwordUpdated", undefined, locale),
       data: null,
    });
 });
