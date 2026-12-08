@@ -1,3 +1,4 @@
+import { t } from "../../locale";
 import { requiredMongooseId } from "../../utils";
 import z from "zod";
 import { InvoiceStatusValues } from "./invoice.constant";
@@ -5,12 +6,12 @@ import { InvoiceStatusValues } from "./invoice.constant";
 export const monthYearSchema = z
    .string()
    .regex(/^(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)-\d{4}$/, {
-      message: "Month and year must be in the format JAN-2025",
+      error: () => t("validation.invoice.monthYearFormat"),
    });
 
 const createSchema = z.object({
    body: z.object({
-      companyId: requiredMongooseId("Company ID"),
+      companyId: requiredMongooseId(() => t("validation.fields.companyId")),
       monthYear: monthYearSchema,
    }),
 });

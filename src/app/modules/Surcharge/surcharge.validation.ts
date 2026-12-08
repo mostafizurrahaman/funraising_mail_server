@@ -1,6 +1,5 @@
+import { t } from "../../locale";
 import {
-   optionalNumber,
-   optionalString,
    positiveNumber,
    requiredMongooseId,
    requiredString,
@@ -9,29 +8,29 @@ import z from "zod";
 
 const createSurchargeSchema = z.object({
    body: z.object({
-      label: requiredString("Surcharge Label"),
-      amount: positiveNumber("amount"),
+      label: requiredString(() => t("validation.fields.surchargeLabel")),
+      amount: positiveNumber(() => t("validation.fields.amount")),
    }),
 });
 
 const updateSurchargeSchema = z.object({
    params: z.object({
-      id: requiredMongooseId("Surcharge ID"),
+      id: requiredMongooseId(() => t("validation.fields.surchargeId")),
    }),
    body: z.object({
-      label: requiredString("Surcharge Label"),
-      amount: positiveNumber("amount"),
+      label: requiredString(() => t("validation.fields.surchargeLabel")),
+      amount: positiveNumber(() => t("validation.fields.amount")),
    }),
 });
 const deleteSurchargeSchema = z.object({
    params: z.object({
-      id: requiredMongooseId("Surcharge ID"),
+      id: requiredMongooseId(() => t("validation.fields.surchargeId")),
    }),
 });
 
 const getAllSurchargeByCompanyId = z.object({
    params: z.object({
-      companyId: requiredMongooseId("Company ID"),
+      companyId: requiredMongooseId(() => t("validation.fields.companyId")),
    }),
 });
 

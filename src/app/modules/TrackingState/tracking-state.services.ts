@@ -1,11 +1,12 @@
 import { TrackingState } from "./tracking-state.model";
 import httpStatus from "http-status";
 import { AppError } from "../../errors";
+import { t } from "../../locale";
 
 const getByBookingId = async (bookingId: string) => {
    const state = await TrackingState.findOne({ booking: bookingId });
    if (!state) {
-      throw new AppError(httpStatus.NOT_FOUND, "Tracking state not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("trackingState.errors.notFound"));
    }
    return state;
 };
@@ -26,7 +27,7 @@ const pauseTracking = async (bookingId: string) => {
       { new: true }
    );
    if (!state) {
-       throw new AppError(httpStatus.NOT_FOUND, "Tracking state not found!");
+       throw new AppError(httpStatus.NOT_FOUND, t("trackingState.errors.notFound"));
    }
    return state;
 };
@@ -38,7 +39,7 @@ const updateProgress = async (bookingId: string, progress: number) => {
       { new: true }
    );
    if (!state) {
-       throw new AppError(httpStatus.NOT_FOUND, "Tracking state not found!");
+       throw new AppError(httpStatus.NOT_FOUND, t("trackingState.errors.notFound"));
    }
    return state;
 };
@@ -46,7 +47,7 @@ const updateProgress = async (bookingId: string, progress: number) => {
 const deleteTracking = async (bookingId: string) => {
    const state = await TrackingState.findOneAndDelete({ booking: bookingId });
    if (!state) {
-       throw new AppError(httpStatus.NOT_FOUND, "Tracking state not found!");
+       throw new AppError(httpStatus.NOT_FOUND, t("trackingState.errors.notFound"));
    }
    return state;
 };

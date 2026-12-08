@@ -11,6 +11,7 @@ import {
 } from "../Booking/booking.constant";
 import { AuthRole, AuthStatus } from "../Auth/auth.constant";
 import { Types } from "mongoose";
+import { t } from "../../locale";
 
 const getAllCompanies = async (query: Record<string, unknown>) => {
    const { status, searchTerm, ...filterData } = query;
@@ -33,23 +34,24 @@ const getAllCompanies = async (query: Record<string, unknown>) => {
 
 const updateCompanyStatus = async (
    companyId: string,
-   payload: { status: string },
+   payload: { status?: string },
 ) => {
+   const { status } = payload ?? {};
    const company = await Company.findById(companyId);
    if (!company) {
-      throw new AppError(httpStatus.NOT_FOUND, "Company not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("admin.errors.companyNotFound"));
    }
 
    const authDoc = await Auth.findByIdAndUpdate(
       company.user,
-      { status: payload.status },
+      { status },
       { new: true },
    );
 
    if (!authDoc) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         "User associated with company not found!",
+         t("admin.errors.associatedUserNotFound"),
       );
    }
 
@@ -59,7 +61,7 @@ const updateCompanyStatus = async (
 const deleteCompany = async (companyId: string) => {
    const company = await Company.findById(companyId);
    if (!company) {
-      throw new AppError(httpStatus.NOT_FOUND, "Company not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("admin.errors.companyNotFound"));
    }
 
    // delete both Auth and Company

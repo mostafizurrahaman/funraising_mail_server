@@ -1,3 +1,4 @@
+import { t } from "../../locale";
 import {
    GERMANY_PHONE_NUMBER_REGEX,
    sortingOrderValues,
@@ -14,9 +15,7 @@ import {
 import z from "zod";
 import {
    BookingPaymentStatusValues,
-   BookingStatus,
    BookingStatusValues,
-   BookingType,
    BookingTypeValues,
    PaymentMethod,
    PrescriptionReasonValues,
@@ -26,65 +25,98 @@ import {
 const timeRegex = /^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$/;
 
 const baseBookingValidation = {
-   patientName: requiredString("Patient Name")
-      .min(3, { message: "Patient name must be at least 3 characters long" })
-      .max(200, { message: "Patient name cannot exceed 200 characters" }),
-   email: optionalString("Email").refine(
+   patientName: requiredString(() => t("validation.fields.patientName"))
+      .min(3, { error: () => t("validation.booking.patientNameMin3") })
+      .max(200, { error: () => t("validation.booking.patientNameMax200") }),
+   email: optionalString(() => t("validation.fields.email")).refine(
       (val) => !val || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val),
-      { message: "Invalid email format" }
+      { error: () => t("validation.booking.invalidEmailFormat") },
    ),
-   phone: requiredString("Phone Number").regex(GERMANY_PHONE_NUMBER_REGEX, {
-      message: "Phone number should be valid german number.",
-   }),
-   pickupAddress: requiredString("Pickup Address"),
-   pickupPostalCode: optionalString("Pickup Postal Code"),
-   pickupLongitude: z.coerce
-      .number({ error: "Pickup longitude is required" })
-      .min(-180, "Longitude must be between -180 and 180")
-      .max(180, "Longitude must be between -180 and 180"),
-   pickupLatitude: z.coerce
-      .number({ error: "Pickup latitude is required" })
-      .min(-90, "Latitude must be between -90 and 90")
-      .max(90, "Latitude must be between -90 and 90"),
-   destinationAddress: requiredString("Destination Address"),
-   destinationPostalCode: optionalString("Destination Postal Code"),
-   destinationLongitude: z.coerce
-      .number({ error: "Destination longitude is required" })
-      .min(-180, "Longitude must be between -180 and 180")
-      .max(180, "Longitude must be between -180 and 180"),
-   destinationLatitude: z.coerce
-      .number({ error: "Destination latitude is required" })
-      .min(-90, "Latitude must be between -90 and 90")
-      .max(90, "Latitude must be between -90 and 90"),
-   rideDate: z.coerce.string({ error: "Ride date is required" }).refine(
-      (val) => {
-         const today = new Date();
-         today.setHours(0, 0, 0, 0);
-         const inputDate = new Date(val);
-         return inputDate >= today;
+   phone: requiredString(() => t("validation.fields.phoneNumber")).regex(
+      GERMANY_PHONE_NUMBER_REGEX,
+      {
+         error: () => t("validation.booking.phoneMustBeGerman"),
       },
-      { message: "Ride date cannot be in the past" },
    ),
-   desiredArrivalTime: requiredString("Desired Arrival Time").regex(timeRegex, {
-      message: "Desired arrival time must be in 24-hour format (HH:MM), e.g., 14:30",
+   pickupAddress: requiredString(() => t("validation.fields.pickupAddress")),
+   pickupPostalCode: optionalString(
+      () => t("validation.fields.pickupPostalCode"),
+   ),
+   pickupLongitude: z.coerce
+      .number({ error: () => t("validation.booking.pickupLongitudeRequired") })
+      .min(-180, { error: () => t("validation.geo.longitudeBetween") })
+      .max(180, { error: () => t("validation.geo.longitudeBetween") }),
+   pickupLatitude: z.coerce
+      .number({ error: () => t("validation.booking.pickupLatitudeRequired") })
+      .min(-90, { error: () => t("validation.geo.latitudeBetween") })
+      .max(90, { error: () => t("validation.geo.latitudeBetween") }),
+   destinationAddress: requiredString(
+      () => t("validation.fields.destinationAddress"),
+   ),
+   destinationPostalCode: optionalString(
+      () => t("validation.fields.destinationPostalCode"),
+   ),
+   destinationLongitude: z.coerce
+      .number({
+         error: () => t("validation.booking.destinationLongitudeRequired"),
+      })
+      .min(-180, { error: () => t("validation.geo.longitudeBetween") })
+      .max(180, { error: () => t("validation.geo.longitudeBetween") }),
+   destinationLatitude: z.coerce
+      .number({
+         error: () => t("validation.booking.destinationLatitudeRequired"),
+      })
+      .min(-90, { error: () => t("validation.geo.latitudeBetween") })
+      .max(90, { error: () => t("validation.geo.latitudeBetween") }),
+   rideDate: z
+      .preprocess(
+         (val) => (val === undefined || val === null ? val : String(val)),
+         z.string({ error: () => t("validation.booking.rideDateRequired") }),
+      )
+      .refine(
+         (val) => {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const inputDate = new Date(val);
+            return inputDate >= today;
+         },
+         { error: () => t("validation.booking.rideDateNotPast") },
+      ),
+   desiredArrivalTime: requiredString(
+      () => t("validation.fields.desiredArrivalTime"),
+   ).regex(timeRegex, {
+      error: () => t("validation.booking.desiredArrivalTimeFormat"),
    }),
-   tripIntent: enumString(["ONE_WAY", "ROUND_TRIP"], "Trip Intent"),
-   notes: z.string().max(500, {
-         message: "Notes cannot exceed 500 characters",
-      }).optional(),
-   companyId: requiredMongooseId("Company ID"),
+   tripIntent: enumString(
+      ["ONE_WAY", "ROUND_TRIP"],
+      () => t("validation.fields.tripIntent"),
+   ),
+   notes: z
+      .string()
+      .max(500, {
+         error: () => t("validation.booking.notesMax500"),
+      })
+      .optional(),
+   companyId: requiredMongooseId(() => t("validation.fields.companyId")),
 };
 
 const gkvBookingCreateSchema = z.object({
    body: z
       .object({
          ...baseBookingValidation,
-         insuranceName: requiredString("Insurance Name"),
-         insuranceNumber: requiredString("Insurance Number"),
-         vehicleType: enumString(VehicleTypeValues, "Vehicle Type"),
+         insuranceName: requiredString(
+            () => t("validation.fields.insuranceName"),
+         ),
+         insuranceNumber: requiredString(
+            () => t("validation.fields.insuranceNumber"),
+         ),
+         vehicleType: enumString(
+            VehicleTypeValues,
+            () => t("validation.fields.vehicleType"),
+         ),
          prescriptionReason: enumString(
             PrescriptionReasonValues,
-            "Prescription reason",
+            () => t("validation.fields.prescriptionReason"),
          ),
       })
       .superRefine((data, ctx) => {
@@ -95,8 +127,7 @@ const gkvBookingCreateSchema = z.object({
          ) {
             ctx.addIssue({
                code: z.ZodIssueCode.custom,
-               message:
-                  "Pickup address and destination address cannot be the exact same location",
+               message: t("validation.booking.samePickupAndDestination"),
                path: ["destinationAddress"],
             });
          }
@@ -108,9 +139,14 @@ const privateBookingCreateSchema = z.object({
       .object({
          ...baseBookingValidation,
          bookingCharges: z
-            .array(requiredMongooseId("Booking Surcharges ID"), {
-               error: "Booking surcharges is required",
-            })
+            .array(
+               requiredMongooseId(
+                  () => t("validation.fields.bookingSurchargesId"),
+               ),
+               {
+                  error: () => t("validation.booking.bookingSurchargesRequired"),
+               },
+            )
             .optional(),
       })
       .superRefine((data, ctx) => {
@@ -121,8 +157,7 @@ const privateBookingCreateSchema = z.object({
          ) {
             ctx.addIssue({
                code: z.ZodIssueCode.custom,
-               message:
-                  "Pickup address and destination address cannot be the exact same location",
+               message: t("validation.booking.samePickupAndDestination"),
                path: ["destinationAddress"],
             });
          }
@@ -131,17 +166,25 @@ const privateBookingCreateSchema = z.object({
 
 const getAllBookingFromDB = z.object({
    query: z.object({
-      page: optionalNumber("Page"),
-      limit: optionalNumber("Limit"),
-      searchTerm: optionalString("search term"),
-      bookingStatus: optionalEnumString(BookingStatusValues, "Booking Status"),
-      bookingNumber: optionalString("Booking number"),
-      bookingId: requiredMongooseId("Booking ID").optional(),
+      page: optionalNumber(() => t("validation.fields.page")),
+      limit: optionalNumber(() => t("validation.fields.limit")),
+      searchTerm: optionalString(() => t("validation.fields.searchTerm")),
+      bookingStatus: optionalEnumString(
+         BookingStatusValues,
+         () => t("validation.fields.bookingStatus"),
+      ),
+      bookingNumber: optionalString(() => t("validation.fields.bookingNumber")),
+      bookingId: requiredMongooseId(
+         () => t("validation.fields.bookingId"),
+      ).optional(),
       paymentStatus: optionalEnumString(
          BookingPaymentStatusValues,
-         "Payment Status",
+         () => t("validation.fields.paymentStatus"),
       ),
-      bookingType: optionalEnumString(BookingTypeValues, "Booking Type"),
+      bookingType: optionalEnumString(
+         BookingTypeValues,
+         () => t("validation.fields.bookingType"),
+      ),
       sortBy: optionalEnumString(
          [
             "createdAt",
@@ -151,35 +194,46 @@ const getAllBookingFromDB = z.object({
             "estimatedFixedPrice",
             "estimatedRidingTime",
          ],
-         "Sort by",
+         () => t("validation.fields.sortBy"),
       ),
-      companyId: requiredMongooseId("Company ID").optional(),
-      assignedDriverId: requiredMongooseId("Assigned Driver ID").optional(),
-      sortOrder: optionalEnumString(sortingOrderValues, "Sort order"),
-      fromDate: optionalDate("From date"),
-      toDate: optionalDate("To date"),
+      companyId: requiredMongooseId(
+         () => t("validation.fields.companyId"),
+      ).optional(),
+      assignedDriverId: requiredMongooseId(
+         () => t("validation.fields.assignedDriverId"),
+      ).optional(),
+      sortOrder: optionalEnumString(
+         sortingOrderValues,
+         () => t("validation.fields.sortOrder"),
+      ),
+      fromDate: optionalDate(() => t("validation.fields.fromDate")),
+      toDate: optionalDate(() => t("validation.fields.toDate")),
    }),
 });
 
 const verifyPayment = z.object({
    params: z.object({
-      id: requiredMongooseId("Booking ID"),
+      id: requiredMongooseId(() => t("validation.fields.bookingId")),
    }),
    body: z.object({
-      referenceNumber: requiredString("Reference Number").trim(),
+      referenceNumber: requiredString(
+         () => t("validation.fields.referenceNumber"),
+      ).trim(),
    }),
 });
 const payForPrivateBooking = z.object({
    params: z.object({
-      id: requiredMongooseId("Booking ID"),
+      id: requiredMongooseId(() => t("validation.fields.bookingId")),
    }),
    body: z
       .object({
          paymentMethod: enumString(
             [PaymentMethod.BANK_TRANSFER, PaymentMethod.CASH],
-            "Payment Method",
+            () => t("validation.fields.paymentMethod"),
          ),
-         referenceNumber: optionalString("Reference Number"),
+         referenceNumber: optionalString(
+            () => t("validation.fields.referenceNumber"),
+         ),
       })
       .superRefine((data, ctx) => {
          if (
@@ -189,8 +243,7 @@ const payForPrivateBooking = z.object({
             ctx.addIssue({
                code: "custom",
                path: ["referenceNumber"],
-               message:
-                  "Reference number is required while payment method is BANK_TRANSFER",
+               message: t("validation.booking.referenceRequiredForBankTransfer"),
             });
          }
       }),
@@ -198,56 +251,56 @@ const payForPrivateBooking = z.object({
 
 const assignDriverByCompanySchema = z.object({
    params: z.object({
-      id: requiredMongooseId("Booking ID"),
+      id: requiredMongooseId(() => t("validation.fields.bookingId")),
    }),
    body: z.object({
-      driverId: requiredString("Driver ID"),
+      driverId: requiredString(() => t("validation.fields.driverId")),
    }),
 });
 const assignDriverBySelfSchema = z.object({
    params: z.object({
-      id: requiredMongooseId("Booking ID"),
+      id: requiredMongooseId(() => t("validation.fields.bookingId")),
    }),
 });
 const rejectBookingByIDSchema = z.object({
    params: z.object({
-      id: requiredMongooseId("Booking ID"),
+      id: requiredMongooseId(() => t("validation.fields.bookingId")),
    }),
 });
 
 const cancelRideByDriverSchema = z.object({
    params: z.object({
-      id: requiredMongooseId("Booking ID"),
+      id: requiredMongooseId(() => t("validation.fields.bookingId")),
    }),
    body: z.object({
-      cancelReason: requiredString("Cancel Reason"),
+      cancelReason: requiredString(() => t("validation.fields.cancelReason")),
    }),
 });
 
 const cashReceiveForBookingByIDSchema = z.object({
    params: z.object({
-      id: requiredMongooseId("Booking ID"),
+      id: requiredMongooseId(() => t("validation.fields.bookingId")),
    }),
 });
 
 const startBookingSchema = z.object({
    params: z.object({
-      id: requiredMongooseId("Booking ID"),
+      id: requiredMongooseId(() => t("validation.fields.bookingId")),
    }),
    body: z.object({
-      status: requiredString("Status"),
+      status: requiredString(() => t("validation.fields.status")),
       longitude: z.coerce
          .number({
-            error: "Driver's current longitude is required to start.",
+            error: () => t("validation.booking.driverLongitudeRequired"),
          })
-         .min(-180)
-         .max(180),
+         .min(-180, { error: () => t("validation.geo.longitudeBetween") })
+         .max(180, { error: () => t("validation.geo.longitudeBetween") }),
       latitude: z.coerce
          .number({
-            error: "Driver's current latitude is required to start.",
+            error: () => t("validation.booking.driverLatitudeRequired"),
          })
-         .min(-90)
-         .max(90),
+         .min(-90, { error: () => t("validation.geo.latitudeBetween") })
+         .max(90, { error: () => t("validation.geo.latitudeBetween") }),
    }),
 });
 

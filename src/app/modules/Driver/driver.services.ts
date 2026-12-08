@@ -8,7 +8,7 @@ import type {
    TUpdateStatusPayloadType,
 } from "./driver.validation";
 import httpStatus from "http-status";
-import type { IAuth, IAuthDoc } from "../Auth/auth.interface";
+import type { IAuth, IAuthDoc, TAuthStatus } from "../Auth/auth.interface";
 import type { TMulterFile } from "../../types/multer.types";
 import uploadFileIntoCloudinary from "../../utils/upload-file-into-cloudinary";
 import mongoose, { Types, type PipelineStage } from "mongoose";
@@ -24,6 +24,14 @@ import {
 } from "../../utils/send-email";
 import { createToken } from "../../utils";
 import { Booking, BookingStatus } from "../Booking";
+import { t, type TranslationKey } from "../../locale";
+
+const AUTH_STATUS_KEYS: Record<TAuthStatus, TranslationKey> = {
+   [AuthStatus.PENDING]: "auth.status.pending",
+   [AuthStatus.ACTIVE]: "auth.status.active",
+   [AuthStatus.BLOCKED]: "auth.status.blocked",
+   [AuthStatus.REJECTED]: "auth.status.rejected",
+};
 
 // ** Create Driver **
 const createDriverIntoDB = async (
@@ -51,25 +59,25 @@ const createDriverIntoDB = async (
             case AuthStatus.ACTIVE:
                throw new AppError(
                   httpStatus.CONFLICT,
-                  "You already have an account. Please log in.",
+                  t("auth.errors.accountAlreadyExists"),
                );
 
             case AuthStatus.PENDING:
                throw new AppError(
                   httpStatus.CONFLICT,
-                  "Your account is pending approval. Please wait for admin verification.",
+                  t("auth.errors.accountPendingApproval"),
                );
 
             case AuthStatus.BLOCKED:
                throw new AppError(
                   httpStatus.FORBIDDEN,
-                  "Your account has been blocked. Please contact support.",
+                  t("auth.errors.accountBlocked"),
                );
 
             case AuthStatus.REJECTED:
                throw new AppError(
                   httpStatus.CONFLICT,
-                  "Your account has been rejected by admin. Please contact support.",
+                  t("auth.errors.accountRejectedByAdmin"),
                );
          }
       }
@@ -78,7 +86,7 @@ const createDriverIntoDB = async (
       if (isForEmail) {
          throw new AppError(
             httpStatus.CONFLICT,
-            "An account already exists with this email address. Please log in or use a different email.",
+            t("auth.errors.emailAlreadyExists"),
          );
       }
 
@@ -86,7 +94,7 @@ const createDriverIntoDB = async (
       if (isForPhone) {
          throw new AppError(
             httpStatus.CONFLICT,
-            "An account already exists with this phone number. Please use a different phone number.",
+            t("auth.errors.phoneAlreadyExists"),
          );
       }
    }
@@ -101,7 +109,7 @@ const createDriverIntoDB = async (
    if (!image && profileImage) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         "Failed to upload profile image!",
+         t("auth.errors.profileImageUploadFailed"),
       );
    }
 
@@ -136,7 +144,7 @@ const createDriverIntoDB = async (
       );
 
       if (!user) {
-         throw new AppError(httpStatus.BAD_REQUEST, "Failed to create user.");
+         throw new AppError(httpStatus.BAD_REQUEST, t("auth.errors.createUserFailed"));
       }
 
       // Prepare the company profile:
@@ -156,7 +164,7 @@ const createDriverIntoDB = async (
       if (!driver) {
          throw new AppError(
             httpStatus.BAD_REQUEST,
-            "Failed to create driver profile.",
+            t("driver.errors.createProfileFailed"),
          );
       }
 
@@ -387,13 +395,13 @@ const setNewPassword = async (
    }).select("+passwordHash");
 
    if (!driver) {
-      throw new AppError(httpStatus.NOT_FOUND, "Driver not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("driver.errors.notFound"));
    }
 
    if (driver?.status !== AuthStatus.ACTIVE) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Driver profile is not active yet.",
+         t("driver.errors.profileNotActive"),
       );
    }
 
@@ -405,14 +413,14 @@ const setNewPassword = async (
    if (!profile) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Driver profile details is not submitted yet.",
+         t("driver.errors.profileDetailsNotSubmitted"),
       );
    }
 
    if (profile.company?.toString() !== user?._id?.toString()) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "This driver is not belongs to your company",
+         t("driver.errors.notBelongsToCompany"),
       );
    }
 
@@ -459,7 +467,7 @@ const updateStatus = async (
    }).select("+passwordHash");
 
    if (!driver) {
-      throw new AppError(httpStatus.NOT_FOUND, "Driver not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("driver.errors.notFound"));
    }
 
    // ?? Find out driver profile details:
@@ -470,24 +478,24 @@ const updateStatus = async (
    if (!profile) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Driver profile details is not submitted yet.",
+         t("driver.errors.profileDetailsNotSubmitted"),
       );
    }
 
    if (profile.company?.toString() !== user?._id?.toString()) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "This driver is not belongs to your company",
+         t("driver.errors.notBelongsToCompany"),
       );
    }
 
    if (driver.status === status) {
-      if (driver.status === status) {
-         throw new AppError(
-            httpStatus.BAD_REQUEST,
-            `Driver is already ${status}.`,
-         );
-      }
+      const statusKey = AUTH_STATUS_KEYS[status as TAuthStatus];
+      const localizedStatus = statusKey ? t(statusKey) : String(status);
+      throw new AppError(
+         httpStatus.BAD_REQUEST,
+         t("driver.errors.alreadyInStatus", { status: localizedStatus }),
+      );
    }
 
    driver.status = status;
@@ -505,7 +513,7 @@ const deleteDriverById = async (user: IAuthDoc, driverId: string) => {
    });
 
    if (!driver) {
-      throw new AppError(httpStatus.NOT_FOUND, "Driver not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("driver.errors.notFound"));
    }
 
    // ?? Find out driver profile details:
@@ -516,14 +524,14 @@ const deleteDriverById = async (user: IAuthDoc, driverId: string) => {
    if (!profile) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Driver profile details is not submitted yet.",
+         t("driver.errors.profileDetailsNotSubmitted"),
       );
    }
 
    if (profile.company?.toString() !== user?._id?.toString()) {
       throw new AppError(
          httpStatus.FORBIDDEN,
-         "This driver is not belongs to your company",
+         t("driver.errors.notBelongsToCompany"),
       );
    }
 
@@ -541,7 +549,7 @@ const deleteDriverById = async (user: IAuthDoc, driverId: string) => {
    if (assignment) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "This is driver has an active assigned booking.",
+         t("driver.errors.hasActiveBooking"),
       );
    }
 
@@ -560,7 +568,7 @@ const deleteDriverById = async (user: IAuthDoc, driverId: string) => {
       );
 
       if (!deletedDriver) {
-         throw new AppError(httpStatus.BAD_REQUEST, "Failed to delete driver.");
+         throw new AppError(httpStatus.BAD_REQUEST, t("driver.errors.deleteFailed"));
       }
 
       const deletedProfile = await Driver.deleteOne(
@@ -575,7 +583,7 @@ const deleteDriverById = async (user: IAuthDoc, driverId: string) => {
       if (!deletedProfile) {
          throw new AppError(
             httpStatus.BAD_REQUEST,
-            "Failed to delete driver profile details.",
+            t("driver.errors.deleteProfileFailed"),
          );
       }
 
@@ -590,7 +598,7 @@ const deleteDriverById = async (user: IAuthDoc, driverId: string) => {
       await session.abortTransaction();
       throw new AppError(
          httpStatus.INTERNAL_SERVER_ERROR,
-         error.message || "Something went wrong!",
+         error.message || t("errors.common.somethingWentWrong"),
       );
    } finally {
       await session.endSession();

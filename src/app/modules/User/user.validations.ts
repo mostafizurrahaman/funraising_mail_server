@@ -1,3 +1,4 @@
+import { t } from "../../locale";
 import {
    enumString,
    optionalDate,
@@ -17,33 +18,45 @@ import { sortingOrderValues } from "../../constants";
 
 const getAllUserSchema = z.object({
    query: z.object({
-      page: optionalNumber("Page"),
-      limit: optionalNumber("Limit"),
-      searchTerm: optionalString("search term"),
-      status: optionalEnumString(AuthStatusValues, "Status"),
-      role: optionalEnumString(AuthRoleValues, "Role"),
-      sortBy: optionalEnumString(sortableFields, "Sort by"),
-      sortOrder: optionalEnumString(sortingOrderValues, "Sort order"),
-      postalCode: optionalDate("Postal code"),
-      fromDate: optionalDate("From date"),
-      toDate: optionalDate("To date"),
+      page: optionalNumber(() => t("validation.fields.page")),
+      limit: optionalNumber(() => t("validation.fields.limit")),
+      searchTerm: optionalString(() => t("validation.fields.searchTerm")),
+      status: optionalEnumString(
+         AuthStatusValues,
+         () => t("validation.fields.status"),
+      ),
+      role: optionalEnumString(
+         AuthRoleValues,
+         () => t("validation.fields.role"),
+      ),
+      sortBy: optionalEnumString(
+         sortableFields,
+         () => t("validation.fields.sortBy"),
+      ),
+      sortOrder: optionalEnumString(
+         sortingOrderValues,
+         () => t("validation.fields.sortOrder"),
+      ),
+      postalCode: optionalDate(() => t("validation.fields.postalCode")),
+      fromDate: optionalDate(() => t("validation.fields.fromDate")),
+      toDate: optionalDate(() => t("validation.fields.toDate")),
    }),
 });
 
 const updateStatusSchema = z.object({
    params: z.object({
-      userId: requiredString("User ID"),
+      userId: requiredString(() => t("validation.fields.userId")),
    }),
    body: z.object({
       status: enumString(
          [AuthStatus.ACTIVE, AuthStatus.BLOCKED, AuthStatus.REJECTED],
-         "status",
+         () => t("validation.fields.status"),
       ),
    }),
 });
 const getCompanyByCompanyCode = z.object({
    params: z.object({
-      companyCode: requiredString("Company code"),
+      companyCode: requiredString(() => t("validation.fields.companyCode")),
    }),
 });
 

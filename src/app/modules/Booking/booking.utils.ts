@@ -3,6 +3,7 @@ import httpStatus from "http-status";
 import { customAlphabet } from "nanoid";
 
 import { AppError } from "../../errors";
+import { t } from "../../locale";
 import { Booking } from "./booking.model";
 
 const nano = customAlphabet("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ", 8);
@@ -39,7 +40,7 @@ export const generateUniqueBookingNumber = async (): Promise<string> => {
 
    throw new AppError(
       httpStatus.INTERNAL_SERVER_ERROR,
-      "Unable to generate a unique booking number. Please try again.",
+      t("booking.errors.bookingNumberGenerationFailed"),
    );
 };
 
@@ -72,7 +73,7 @@ export const prepareRideDateTime = (rideDate: string, desiredArrivalTime: string
    const rideAtMoment = moment(`${rideDate} ${desiredArrivalTime}`, "YYYY-MM-DD HH:mm");
 
    if (!rideAtMoment.isValid()) {
-      throw new Error("Invalid ride date or ride time");
+      throw new Error(t("booking.errors.invalidRideDateTime"));
    }
 
    return {

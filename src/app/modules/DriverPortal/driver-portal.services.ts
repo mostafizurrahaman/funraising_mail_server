@@ -4,11 +4,12 @@ import httpStatus from "http-status";
 import { AppError } from "../../errors";
 import { BookingStatus } from "../Booking/booking.constant";
 import { Auth } from "../Auth/auth.model";
+import { t } from "../../locale";
 
 const getAvailableRides = async (driverUserId: string) => {
    const driver = await Driver.findOne({ user: driverUserId });
    if (!driver) {
-      throw new AppError(httpStatus.NOT_FOUND, "Driver profile not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("driverPortal.errors.profileNotFound"));
    }
 
    const rides = await Booking.find({
@@ -23,7 +24,7 @@ const getAvailableRides = async (driverUserId: string) => {
 const getMyRides = async (driverUserId: string) => {
    const driver = await Driver.findOne({ user: driverUserId });
    if (!driver) {
-      throw new AppError(httpStatus.NOT_FOUND, "Driver profile not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("driverPortal.errors.profileNotFound"));
    }
 
    const rides = await Booking.find({ assignedDriver: driver._id });
@@ -34,7 +35,7 @@ const getMyRides = async (driverUserId: string) => {
 const acceptRide = async (driverUserId: string, bookingId: string) => {
    const driver = await Driver.findOne({ user: driverUserId });
    if (!driver) {
-      throw new AppError(httpStatus.NOT_FOUND, "Driver profile not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("driverPortal.errors.profileNotFound"));
    }
 
    const booking = await Booking.findOneAndUpdate(
@@ -46,7 +47,7 @@ const acceptRide = async (driverUserId: string, bookingId: string) => {
    if (!booking) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Booking not available or already assigned.",
+         t("driverPortal.errors.bookingNotAvailable"),
       );
    }
 
@@ -56,7 +57,7 @@ const acceptRide = async (driverUserId: string, bookingId: string) => {
 const releaseRide = async (driverUserId: string, bookingId: string) => {
    const driver = await Driver.findOne({ user: driverUserId });
    if (!driver) {
-      throw new AppError(httpStatus.NOT_FOUND, "Driver profile not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("driverPortal.errors.profileNotFound"));
    }
 
    const booking = await Booking.findOneAndUpdate(
@@ -68,7 +69,7 @@ const releaseRide = async (driverUserId: string, bookingId: string) => {
    if (!booking) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Cannot release this booking.",
+         t("driverPortal.errors.cannotReleaseBooking"),
       );
    }
 
@@ -78,7 +79,7 @@ const releaseRide = async (driverUserId: string, bookingId: string) => {
 const getDriverOverview = async (driverUserId: string) => {
    const driver = await Auth.findById(driverUserId);
    if (!driver) {
-      throw new AppError(httpStatus.NOT_FOUND, "User not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("auth.errors.userNotFound"));
    }
 
    const driverProfile = await Driver.findOne({
@@ -86,7 +87,7 @@ const getDriverOverview = async (driverUserId: string) => {
    });
 
    if (!driverProfile) {
-      throw new AppError(httpStatus.NOT_FOUND, "Driver profile not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("driverPortal.errors.profileNotFound"));
    }
 
    const now = new Date();

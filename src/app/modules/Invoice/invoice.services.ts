@@ -1,5 +1,5 @@
 import { AppError } from "../../errors";
-import type { IAuthDoc } from "../Auth/auth.interface";
+import type { IAuthDoc, TAuthStatus } from "../Auth/auth.interface";
 import type { TCreateInvoicePayload } from "./invoice.validation";
 import httpStatus from "http-status";
 import { Auth } from "../Auth/auth.model";
@@ -11,14 +11,23 @@ import mongoose, { mongo } from "mongoose";
 import { InvoiceStatus, type TInvoiceStatusType } from "./invoice.constant";
 import { uploadBufferIntoCloudinary } from "../../utils/upload-buffer-into-cloudinary";
 import { generateInvoicePDF } from "../../utils/pdf-generator";
+import { t, type TranslationKey } from "../../locale";
+
+const AUTH_STATUS_KEYS: Record<TAuthStatus, TranslationKey> = {
+   [AuthStatus.PENDING]: "auth.status.pending",
+   [AuthStatus.ACTIVE]: "auth.status.active",
+   [AuthStatus.BLOCKED]: "auth.status.blocked",
+   [AuthStatus.REJECTED]: "auth.status.rejected",
+};
+
 const createInvoice = async (
    user: IAuthDoc,
    payload: TCreateInvoicePayload,
 ) => {
-   const { companyId, monthYear } = payload;
-   const [month, year] = monthYear?.split("-");
+   const { companyId, monthYear } = payload ?? {};
+   const [month, year] = typeof monthYear === "string" ? monthYear.split("-") : [];
    if (!month || !year) {
-      throw new AppError(httpStatus.BAD_REQUEST, "Month and year is required.");
+      throw new AppError(httpStatus.BAD_REQUEST, t("invoice.errors.monthYearRequired"));
    }
    console.log(month, year);
 
@@ -28,13 +37,15 @@ const createInvoice = async (
    });
 
    if (!company) {
-      throw new AppError(httpStatus.NOT_FOUND, "Company not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("invoice.errors.companyNotFound"));
    }
 
    if (company?.status !== AuthStatus.ACTIVE) {
+      const statusKey = AUTH_STATUS_KEYS[company.status as TAuthStatus];
+      const localizedStatus = statusKey ? t(statusKey) : String(company.status);
       throw new AppError(
          httpStatus.NOT_FOUND,
-         `Company is not active. Current Status "${company.status}"`,
+         t("invoice.errors.companyNotActive", { status: localizedStatus }),
       );
    }
 
@@ -111,7 +122,7 @@ const createInvoice = async (
 if (newBookings?.length <= 0) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         "No New Bookings found for invoice!",
+         t("invoice.errors.noNewBookings"),
       );
    }
 
@@ -141,7 +152,7 @@ if (newBookings?.length <= 0) {
       if (!invoice) {
          throw new AppError(
             httpStatus.BAD_REQUEST,
-            "Failed to create invoice record.",
+            t("invoice.errors.createFailed"),
          );
       }
 
@@ -409,7 +420,7 @@ const updateInvoiceStatus = async (
    const invoice = await Invoice.findById(invoiceId);
 
    if (!invoice) {
-      throw new AppError(httpStatus.NOT_FOUND, "Invoice not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("invoice.errors.notFound"));
    }
 
    invoice.status = payload.status as TInvoiceStatusType;

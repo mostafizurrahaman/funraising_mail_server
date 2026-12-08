@@ -1,12 +1,12 @@
 import {
    v2 as cloudinary,
-   type UploadApiOptions,
    type UploadApiResponse,
 } from "cloudinary";
 import streamifier from "streamifier";
 import { AppError } from "../errors";
 import httpStatus from "http-status";
 import { configs } from "../configs";
+import { getCurrentLocale, t } from "../locale";
 
 cloudinary.config({
    cloud_name: configs?.cloudinaryCloudName,
@@ -18,6 +18,8 @@ const uploadFileIntoCloudinary = (
    file: Express.Multer.File,
    folder: string,
 ): Promise<UploadApiResponse | undefined> => {
+   const locale = getCurrentLocale();
+
    return new Promise((resolve, reject) => {
       const resourceType = file?.mimetype?.startsWith("image/")
          ? "image"
@@ -35,7 +37,11 @@ const uploadFileIntoCloudinary = (
                return reject(
                   new AppError(
                      httpStatus.BAD_REQUEST,
-                     `Failed to upload ${file?.mimetype}`,
+                     t(
+                        "errors.upload.cloudinaryFileFailed",
+                        { mimetype: file?.mimetype ?? "file" },
+                        locale,
+                     ),
                   ),
                );
             }

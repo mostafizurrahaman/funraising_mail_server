@@ -11,6 +11,7 @@ import type { PipelineStage } from "mongoose";
 import { getUserFromRequest } from "../../utils";
 import { Auth } from "../Auth/auth.model";
 import { GlobalSurcharge } from "../GlobalSurcharge/globalSurcharge.model";
+import { t } from "../../locale";
 
 const createSurchargeIntoDB = async (
    user: IAuthDoc,
@@ -26,7 +27,7 @@ const createSurchargeIntoDB = async (
    if (!globalSurcharge) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "Invalid surcharge label. It must be an Admin-defined charge module.",
+         t("surcharge.errors.invalidLabel"),
       );
    }
 
@@ -39,7 +40,7 @@ const createSurchargeIntoDB = async (
    if (existingSurcharge) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         "Already have a surcharge with this label!",
+         t("surcharge.errors.alreadyExists"),
       );
    }
 
@@ -67,7 +68,7 @@ const updateSurchargeIntoDBById = async (
    if (!existingSurcharge) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         "Surcharge not found  with this ID for your company.",
+         t("surcharge.errors.notFound"),
       );
    }
 
@@ -92,7 +93,7 @@ const deleteSurchargeByIDFromDB = async (user: IAuthDoc, id: string) => {
    if (!existingSurcharge) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         "Surcharge not found  with this ID for your company.",
+         t("surcharge.errors.notFound"),
       );
    }
 
@@ -112,7 +113,7 @@ const getAllSurchargeFromDB = async (companyId: string) => {
    });
 
    if (!user) {
-      throw new AppError(httpStatus.NOT_FOUND, "Company not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("surcharge.errors.companyNotFound"));
    }
 
    const pipeline: PipelineStage[] = [

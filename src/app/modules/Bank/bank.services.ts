@@ -3,6 +3,7 @@ import httpStatus from "http-status";
 import type { IAuthDoc } from "../Auth/auth.interface";
 import { Bank } from "./bank.model";
 import type { TCreateBankPayload, TUpdateBankPayload } from "./bank.validation";
+import { t } from "../../locale";
 
 const createIntoDB = async (user: IAuthDoc, payload: TCreateBankPayload) => {
    // Verify if bank details already exist for this user
@@ -10,7 +11,7 @@ const createIntoDB = async (user: IAuthDoc, payload: TCreateBankPayload) => {
    if (existingBank) {
       throw new AppError(
          httpStatus.CONFLICT,
-         "Bank details already exist for this user. Please update instead.",
+         t("bank.errors.alreadyExists"),
       );
    }
 
@@ -27,7 +28,7 @@ const updateInDB = async (user: IAuthDoc, payload: TUpdateBankPayload) => {
    if (!existingBank) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         "Bank details not found for this user.",
+         t("bank.errors.notFoundForUser"),
       );
    }
 
@@ -45,7 +46,7 @@ const getFromDB = async (user: IAuthDoc) => {
    if (!result) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         "Bank details not found for this user.",
+         t("bank.errors.notFoundForUser"),
       );
    }
    return result;
@@ -56,7 +57,7 @@ const getPublicBankByCompanyId = async (companyId: string) => {
    if (!result) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         "Bank details not found for this company.",
+         t("bank.errors.notFoundForCompany"),
       );
    }
    return result;

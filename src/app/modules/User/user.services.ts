@@ -6,10 +6,18 @@ import type {
    TUpdateUserStatusPayloadType,
 } from "./user.validations";
 import { AuthPermission, AuthRole, AuthStatus } from "../Auth/auth.constant";
-import type { IAuthDoc } from "../Auth/auth.interface";
+import type { IAuthDoc, TAuthStatus } from "../Auth/auth.interface";
 import httpStatus from "http-status";
 import { AppError } from "../../errors";
 import { Company } from "../Company/company.model";
+import { t, type TranslationKey } from "../../locale";
+
+const AUTH_STATUS_KEYS: Record<TAuthStatus, TranslationKey> = {
+   [AuthStatus.PENDING]: "auth.status.pending",
+   [AuthStatus.ACTIVE]: "auth.status.active",
+   [AuthStatus.BLOCKED]: "auth.status.blocked",
+   [AuthStatus.REJECTED]: "auth.status.rejected",
+};
 
 const getAllUserFromDB = async (query: TGetAllUserQueryType) => {
    const {
@@ -366,27 +374,29 @@ const updateStatus = async (
    });
 
    if (!existingUser) {
-      throw new AppError(httpStatus.NOT_FOUND, "User not found  wit this ID!");
+      throw new AppError(httpStatus.NOT_FOUND, t("user.errors.notFoundById"));
    }
 
    if (existingUser?._id?.toString() === user?._id?.toString()) {
       throw new AppError(
          httpStatus.NOT_FOUND,
-         "You can not change your own account status!",
+         t("user.errors.cannotChangeOwnStatus"),
       );
    }
 
    if (AuthPermission[existingUser.role] >= AuthPermission[user.role]) {
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         "You don't have permission to change this user status.",
+         t("user.errors.noPermissionToChangeStatus"),
       );
    }
 
    if (existingUser.status === status) {
+      const statusKey = AUTH_STATUS_KEYS[status as TAuthStatus];
+      const localizedStatus = statusKey ? t(statusKey) : String(status);
       throw new AppError(
          httpStatus.BAD_REQUEST,
-         `User account is already ${status}.`,
+         t("user.errors.alreadyInStatus", { status: localizedStatus }),
       );
    }
 
@@ -422,7 +432,7 @@ const getCompanyByCompanyCode = async (companyCode: string) => {
    }).populate<{ user: IAuthDoc }>("user");
 
    if (!company) {
-      throw new AppError(httpStatus.NOT_FOUND, "Company not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("user.errors.companyNotFound"));
    }
 
    return company;

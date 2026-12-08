@@ -3,8 +3,10 @@ import { catchAsync, getUserFromRequest, sendResponse } from "../../utils";
 import { DriverServices } from "./driver.services";
 import type { TMulterFile } from "../../types/multer.types";
 import type { TGetAllDriverQuery } from "./driver.validation";
+import { getCurrentLocale, t } from "../../locale";
 
 const createDriver = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
    const payload = req.body;
    const profileImage = req.file as TMulterFile;
@@ -18,12 +20,13 @@ const createDriver = catchAsync(async (req, res) => {
    sendResponse(res, {
       success: true,
       statusCode: httpStatus.CREATED,
-      message: "Driver created successfully!",
+      message: t("driver.success.created", undefined, locale),
       data: result,
    });
 });
 
 const getAllDrivers = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
 
    const query = req.query as unknown as TGetAllDriverQuery;
@@ -33,13 +36,14 @@ const getAllDrivers = catchAsync(async (req, res) => {
    sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
-      message: "All Drivers retrieved successfully",
+      message: t("driver.success.retrievedAll", undefined, locale),
       data: result.data,
       meta: result.meta,
    });
 });
 
 const setNewPassword = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
    const driverId = req.params.driverId as string;
 
@@ -48,12 +52,13 @@ const setNewPassword = catchAsync(async (req, res) => {
    sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
-      message: "Driver password updated successfully.",
+      message: t("driver.success.passwordUpdated", undefined, locale),
       data: result,
    });
 });
 
 const updateStatus = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
    const driverId = req.params.driverId as string;
 
@@ -62,12 +67,13 @@ const updateStatus = catchAsync(async (req, res) => {
    sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
-      message: "Driver status updated successfully.",
+      message: t("driver.success.statusUpdated", undefined, locale),
       data: result,
    });
 });
 
 const deleteDriverById = catchAsync(async (req, res) => {
+   const locale = req.locale ?? getCurrentLocale();
    const user = await getUserFromRequest(req);
    const driverId = req.params.driverId as string;
 
@@ -76,7 +82,7 @@ const deleteDriverById = catchAsync(async (req, res) => {
    sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
-      message: "Driver is deleted successfully.",
+      message: t("driver.success.deleted", undefined, locale),
       data: result,
    });
 });

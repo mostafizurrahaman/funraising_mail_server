@@ -2,6 +2,7 @@ import httpStatus from "http-status";
 import { AppError } from "../../errors";
 import { FAQ } from "./faq.model";
 import type { IFAQ } from "./faq.interface";
+import { t } from "../../locale";
 
 // Initial seed FAQs for patient transport platform
 const DEFAULT_FAQS: IFAQ[] = [
@@ -83,7 +84,7 @@ const getAllFAQs = async (query?: { category?: string; search?: string; all?: st
 const getSingleFAQ = async (id: string) => {
    const faq = await FAQ.findById(id);
    if (!faq) {
-      throw new AppError(httpStatus.NOT_FOUND, "FAQ not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("faq.errors.notFound"));
    }
    return faq;
 };
@@ -91,7 +92,7 @@ const getSingleFAQ = async (id: string) => {
 const updateFAQ = async (id: string, payload: Partial<IFAQ>) => {
    const faq = await FAQ.findByIdAndUpdate(id, payload, { new: true, runValidators: true });
    if (!faq) {
-      throw new AppError(httpStatus.NOT_FOUND, "FAQ not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("faq.errors.notFound"));
    }
    return faq;
 };
@@ -99,7 +100,7 @@ const updateFAQ = async (id: string, payload: Partial<IFAQ>) => {
 const deleteFAQ = async (id: string) => {
    const faq = await FAQ.findByIdAndDelete(id);
    if (!faq) {
-      throw new AppError(httpStatus.NOT_FOUND, "FAQ not found!");
+      throw new AppError(httpStatus.NOT_FOUND, t("faq.errors.notFound"));
    }
    return faq;
 };

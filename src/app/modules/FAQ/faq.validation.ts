@@ -1,9 +1,14 @@
 import z from "zod";
+import { t } from "../../locale";
 
 const createFaqSchema = z.object({
    body: z.object({
-      question: z.string({ error: "Question is required" }).min(3),
-      answer: z.string({ error: "Answer is required" }).min(3),
+      question: z
+         .string({ error: () => t("validation.faq.questionRequired") })
+         .min(3),
+      answer: z
+         .string({ error: () => t("validation.faq.answerRequired") })
+         .min(3),
       category: z.string().optional(),
       order: z.number().optional(),
       isActive: z.boolean().optional(),

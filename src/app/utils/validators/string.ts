@@ -1,6 +1,12 @@
 import { z, ZodIssueCode } from "zod";
 import { URL_REGEX } from "../../constants";
 import mongoose from "mongoose";
+import { t } from "../../locale";
+
+export type FieldNameResolver = string | (() => string);
+
+export const resolveFieldName = (fieldName: FieldNameResolver): string =>
+   typeof fieldName === "function" ? fieldName() : fieldName;
 
 /**
  * Creates a required string schema.
@@ -11,10 +17,12 @@ import mongoose from "mongoose";
  *   - is trimmed,
  *   - must not be empty after trimming.
  *
- * @param {string} fieldName - The display name of the field for errors.
+ * @param {FieldNameResolver} fieldName - The display name of the field for errors.
  * @returns {import('zod').ZodEffects<import('zod').ZodString>} Zod string schema
  */
-export const requiredString = (fieldName = "Field") => {
+export const requiredString = (
+   fieldName: FieldNameResolver = () => t("validation.defaults.field"),
+) => {
    return z
       .string({
          error: (issue) => {
@@ -22,17 +30,26 @@ export const requiredString = (fieldName = "Field") => {
                issue.code === ZodIssueCode.invalid_type &&
                issue.input === undefined
             ) {
-               return `${fieldName} is required`;
+               return t("validation.common.required", {
+                  field: resolveFieldName(fieldName),
+               });
             }
 
             if (issue.code === ZodIssueCode.invalid_type) {
-               return `${fieldName} must be a string`;
+               return t("validation.string.mustBeString", {
+                  field: resolveFieldName(fieldName),
+               });
             }
             return undefined;
          },
       })
       .trim()
-      .min(1, { message: `${fieldName} cannot be empty` });
+      .min(1, {
+         error: () =>
+            t("validation.string.cannotBeEmpty", {
+               field: resolveFieldName(fieldName),
+            }),
+      });
 };
 
 /**
@@ -44,10 +61,12 @@ export const requiredString = (fieldName = "Field") => {
  *   - is trimmed,
  *   - if not undefined, must not be empty.
  *
- * @param {string} fieldName - The display name of the field for errors.
+ * @param {FieldNameResolver} fieldName - The display name of the field for errors.
  * @returns {import('zod').ZodOptional<import('zod').ZodEffects<import('zod').ZodString>>} Optional Zod string schema
  */
-export const optionalString = (fieldName = "Field") =>
+export const optionalString = (
+   fieldName: FieldNameResolver = () => t("validation.defaults.field"),
+) =>
    z
       .string({
          error: (issue) => {
@@ -59,13 +78,20 @@ export const optionalString = (fieldName = "Field") =>
             }
 
             if (issue.code === ZodIssueCode.invalid_type) {
-               return `${fieldName} must be a string`;
+               return t("validation.string.mustBeString", {
+                  field: resolveFieldName(fieldName),
+               });
             }
             return undefined;
          },
       })
       .trim()
-      .min(1, { message: `${fieldName} cannot be empty` })
+      .min(1, {
+         error: () =>
+            t("validation.string.cannotBeEmpty", {
+               field: resolveFieldName(fieldName),
+            }),
+      })
       .optional();
 
 /**
@@ -75,16 +101,26 @@ export const optionalString = (fieldName = "Field") =>
  *   - can be null,
  *   - if not null, must be a non-empty trimmed string.
  *
- * @param {string} fieldName - The display name of the field for errors.
+ * @param {FieldNameResolver} fieldName - The display name of the field for errors.
  * @returns {import('zod').ZodNullable<import('zod').ZodEffects<import('zod').ZodString>>} Nullable Zod string schema
  */
-export const nullableString = (fieldName = "Field") =>
+export const nullableString = (
+   fieldName: FieldNameResolver = () => t("validation.defaults.field"),
+) =>
    z
       .string({
-         error: () => `${fieldName} must be a string`,
+         error: () =>
+            t("validation.string.mustBeString", {
+               field: resolveFieldName(fieldName),
+            }),
       })
       .trim()
-      .min(1, { message: `${fieldName} cannot be empty` })
+      .min(1, {
+         error: () =>
+            t("validation.string.cannotBeEmpty", {
+               field: resolveFieldName(fieldName),
+            }),
+      })
       .nullable();
 
 /**
@@ -94,16 +130,26 @@ export const nullableString = (fieldName = "Field") =>
  *   - may be undefined or null,
  *   - if provided and not null, must be a non-empty trimmed string.
  *
- * @param {string} fieldName - The display name of the field for errors.
+ * @param {FieldNameResolver} fieldName - The display name of the field for errors.
  * @returns {import('zod').ZodNullable<import('zod').ZodOptional<import('zod').ZodEffects<import('zod').ZodString>>>}
  */
-export const optionalNullableString = (fieldName = "Field") =>
+export const optionalNullableString = (
+   fieldName: FieldNameResolver = () => t("validation.defaults.field"),
+) =>
    z
       .string({
-         error: () => `${fieldName} must be a string`,
+         error: () =>
+            t("validation.string.mustBeString", {
+               field: resolveFieldName(fieldName),
+            }),
       })
       .trim()
-      .min(1, { message: `${fieldName} cannot be empty` })
+      .min(1, {
+         error: () =>
+            t("validation.string.cannotBeEmpty", {
+               field: resolveFieldName(fieldName),
+            }),
+      })
       .optional()
       .nullable();
 
@@ -115,30 +161,52 @@ export const optionalNullableString = (fieldName = "Field") =>
  * - https://www.example.org/path?query=1
  * - includes optional www, paths, query, fragment
  *
- * @param {string} fieldName - Name used in error messages
+ * @param {FieldNameResolver} fieldName - Name used in error messages
  */
-export const urlString = (fieldName = "URL") =>
+export const urlString = (
+   fieldName: FieldNameResolver = () => t("validation.defaults.url"),
+) =>
    z
       .string({
          error: (issue) => {
             // Type not string or undefined
             if (issue.code === ZodIssueCode.invalid_type) {
-               return `${fieldName} must be a string`;
+               return t("validation.string.mustBeString", {
+                  field: resolveFieldName(fieldName),
+               });
             }
             return undefined;
          },
       })
       .trim()
       .regex(URL_REGEX, {
-         message: `${fieldName} must be a valid http/https URL`,
+         error: () =>
+            t("validation.string.invalidUrl", {
+               field: resolveFieldName(fieldName),
+            }),
       });
 
-export const requiredMongooseId = (fieldName: string) => {
+export const requiredMongooseId = (fieldName: FieldNameResolver) => {
    return z
       .string({
-         error: `${fieldName} is required.`,
+         error: (issue) => {
+            if (
+               issue.code === ZodIssueCode.invalid_type &&
+               issue.input === undefined
+            ) {
+               return t("validation.common.required", {
+                  field: resolveFieldName(fieldName),
+               });
+            }
+            return t("validation.string.mustBeString", {
+               field: resolveFieldName(fieldName),
+            });
+         },
       })
       .refine((value) => mongoose.isValidObjectId(value), {
-         message: `${fieldName} must be a valid MongoDB ObjectId.`,
+         error: () =>
+            t("validation.string.invalidObjectId", {
+               field: resolveFieldName(fieldName),
+            }),
       });
 };
